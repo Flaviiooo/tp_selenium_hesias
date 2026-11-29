@@ -1,0 +1,46 @@
+/* Footer : classements (footer.jsp) */
+
+/* Footer toujours en bas de page : le body occupe au moins toute la hauteur de la fenêtre,
+   et .footer-spacer prend la place restante quand le contenu est trop court. */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-spacer {
+    flex-grow: 1;
+    min-height: 3rem; /* écart minimum entre le contenu et le footer */
+}
+
+.site-footer {
+    background: #212529;
+    color: #f8f9fa;
+}
+
+.site-footer h2 {
+    font-size: 1.1rem;
+    color: #ff8000;
+}
+
+.site-footer ol {
+    padding-left: 1.2rem;
+    margin-bottom: 0;
+}
+
+.site-footer li {
+    margin-bottom: 0.4rem;
+}
+
+.site-footer a {
+    color: #f8f9fa;
+}
+
+.site-footer a:hover {
+    color: #ff8000;
+}
+
+.site-footer .footer-detail {
+    color: #adb5bd;
+    font-size: 0.875rem;
+}

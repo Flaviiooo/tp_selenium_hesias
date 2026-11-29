@@ -1,0 +1,69 @@
+.main-container {
+    background: linear-gradient(10deg, #ff8000, transparent) #ff4020;
+    border-radius: 3em;
+}
+
+.main-container .search-response-container {
+    position: relative;
+}
+
+.main-container input {
+    background: transparent;
+    color: #fff;
+    border: none;
+}
+
+.main-container a {
+    text-decoration: none;
+    color: #fff;
+    cursor: pointer;
+}
+
+.main-container a:hover {
+    color: #323232;
+}
+
+.main-container input:focus,
+.main-container input:active {
+    background: linear-gradient(10deg, #ff8000, transparent) #ff4020;
+    color: #fff;
+    border: none;
+    box-shadow: none;
+}
+
+.main-container input::placeholder {
+    color: #fff;
+}
+/* Liste des résultats de la recherche (search-bar.js) */
+.main-container .search-results {
+    position: absolute;
+    top: 0.25rem;
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.25);
+}
+
+.main-container .search-results .search-result-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #212529;
+}
+
+.main-container .search-results .search-result:hover {
+    background: #f1f1f1;
+}
+
+.main-container .search-results .search-result-link:hover {
+    color: #ff4020;
+}
+
+.main-container .search-results .search-result-genre {
+    color: #6c757d;
+}
+
+.main-container .search-results .search-no-result {
+    color: #6c757d;
+    font-style: italic;
+}
