@@ -11,6 +11,8 @@ public abstract class BaseTest {
 
     protected static final String BASE_URL = "http://localhost:8081";
     protected static final String LOGIN_URL = BASE_URL + "/login";
+    protected static final String GAME_URL = BASE_URL + "/jeu";
+    protected static final String REGISTER_URL = BASE_URL + "/inscription";
     protected WebDriver driver;
 
     @BeforeEach
