@@ -1,6 +1,8 @@
 package fr.kevin.moment_jeux.correction;
 
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebElement;
 
 import java.util.Objects;
 
@@ -31,6 +33,23 @@ public class LoginTest extends BaseTest {
 
         driver.navigate().forward();
         assertTrue(Objects.requireNonNull(driver.getCurrentUrl()).endsWith("inscription"));
+    }
+
+    @Test
+    public void testLoginFormElements() {
+        driver.get(LOGIN_URL);
+
+        WebElement username = driver.findElement(By.name("username"));
+        assertTrue(username.isDisplayed());
+        assertEquals("Pseudo ou email", username.getDomAttribute("placeholder"));
+
+        WebElement password = driver.findElement(By.name("password"));
+        assertEquals("password", password.getDomAttribute("type"));
+
+        WebElement title = driver.findElement(By.tagName("h1"));
+        assertEquals("Se connecter", title.getText());
+
+        assertTrue(driver.findElement(By.partialLinkText("S'inscrire")).isDisplayed());
     }
 
 }
