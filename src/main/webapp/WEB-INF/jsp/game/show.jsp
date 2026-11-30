@@ -28,17 +28,17 @@
                 </security:authorize>
             </h1>
             <p class="m-0">Sortie le : ${dateUtils.getDateFormat(game.publishedAt, "dd/MM/yyyy")}</p>
-            <p class="m-0">Editeur : <a class="link-if" href="#">${fn:escapeXml(game.publisher.name)}</a></p>
-            <p class="m-0">Genre : <a class="link-if" href="#">${fn:escapeXml(game.genre.name)}</a></p>
-            <p class="m-0">Modèle économique : <a class="link-if" href="#">${fn:escapeXml(game.businessModel.name)}</a></p>
-            <p class="m-0">Classification : <a class="link-if" href="#">${fn:escapeXml(game.classification.name)}</a></p>
+            <p class="m-0">Editeur : <a class="link-if" href="${contextPath}${UrlRoute.URL_GAME}?editeur=${fn:escapeXml(game.publisher.slug)}">${fn:escapeXml(game.publisher.name)}</a></p>
+            <p class="m-0">Genre : <a class="link-if" href="${contextPath}${UrlRoute.URL_GAME}?genre=${fn:escapeXml(game.genre.slug)}">${fn:escapeXml(game.genre.name)}</a></p>
+            <p class="m-0">Modèle économique : <a class="link-if" href="${contextPath}${UrlRoute.URL_GAME}?modele-economique=${fn:escapeXml(game.businessModel.slug)}">${fn:escapeXml(game.businessModel.name)}</a></p>
+            <p class="m-0">Classification : <a class="link-if" href="${contextPath}${UrlRoute.URL_GAME}?classification=${fn:escapeXml(game.classification.slug)}">${fn:escapeXml(game.classification.name)}</a></p>
 
             <c:if test="${game.platforms.size() > 0}">
                 <p class="m-0">Disponible sur :</p>
                 <ul class="list-unstyled">
                     <c:forEach items="${game.platforms}" var="platform">
                         <li>
-                            <a class="link-if" href="#">
+                            <a class="link-if" href="${contextPath}${UrlRoute.URL_GAME}?plateforme=${fn:escapeXml(platform.slug)}">
                                     ${fn:escapeXml(platform.name)}
                             </a>
                         </li>

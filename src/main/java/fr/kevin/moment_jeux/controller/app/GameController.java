@@ -4,8 +4,8 @@ import fr.kevin.moment_jeux.DTO.GameDTO;
 import fr.kevin.moment_jeux.DTO.GameSearchResultDTO;
 import fr.kevin.moment_jeux.DTO.ReviewDTO;
 import fr.kevin.moment_jeux.entity.Game;
-import fr.kevin.moment_jeux.entity.Genre;
 import fr.kevin.moment_jeux.mapping.UrlRoute;
+import fr.kevin.moment_jeux.repository.specification.GameSpecification;
 import fr.kevin.moment_jeux.service.*;
 import fr.kevin.moment_jeux.utils.FileUploadService;
 import fr.kevin.moment_jeux.utils.FlashMessage;
@@ -13,6 +13,7 @@ import fr.kevin.moment_jeux.utils.FlashMessageBuilder;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
@@ -23,7 +24,9 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 @Controller
 @AllArgsConstructor
@@ -51,6 +54,10 @@ public class GameController {
     public ModelAndView index(
             ModelAndView mav,
             @RequestParam(required = false) String genre,
+            @RequestParam(required = false) String editeur,
+            @RequestParam(required = false) String plateforme,
+            @RequestParam(name = "modele-economique", required = false) String modeleEconomique,
+            @RequestParam(required = false) String classification,
             @PageableDefault(
                 size = 6, // nb Element par page
                 sort = { "publishedAt" }, // order by
@@ -58,15 +65,42 @@ public class GameController {
             ) Pageable pageable
     ) {
         mav.setViewName("game/index");
-        if (genre != null && !genre.isBlank()) {
-            // Filtre par genre : /jeu?genre=fps (utilisé par les liens du footer)
-            Genre selectedGenre = genreService.findBySlug(genre);
-            mav.addObject("selectedGenre", selectedGenre);
-            mav.addObject("pageGames", gameService.findAllByGenre(selectedGenre, pageable));
-        } else {
-            mav.addObject("pageGames", gameService.findAll(pageable));
-        }
+        // Les filtres se cumulent (ex. /jeu?genre=fps&classification=pegi-18)
+        List<Specification<Game>> filters = new ArrayList<>();
+        addFilter(mav, filters, genre, "selectedGenre", genreService::findBySlug, GameSpecification::hasGenre);
+        addFilter(mav, filters, editeur, "selectedPublisher", publisherService::findBySlug, GameSpecification::hasPublisher);
+        addFilter(mav, filters, plateforme, "selectedPlatform", platformService::findBySlug, GameSpecification::hasPlatform);
+        addFilter(mav, filters, modeleEconomique, "selectedBusinessModel", businessModelService::findBySlug, GameSpecification::hasBusinessModel);
+        addFilter(mav, filters, classification, "selectedClassification", classificationService::findBySlug, GameSpecification::hasClassification);
+        mav.addObject("pageGames", gameService.findAll(Specification.allOf(filters), pageable));
+        // Options des selects de filtre
+        mav.addObject("classifications", classificationService.findAllSorted());
+        mav.addObject("businessModels", businessModelService.findAllSorted());
         return mav;
+    }
+
+    /**
+     * Ajoute un filtre à la liste des jeux si son slug est renseigné.
+     *
+     * @param slug          le slug passé en query param (peut être null)
+     * @param attributeName le nom de l'attribut exposé à la JSP pour l'entité sélectionnée
+     * @param findBySlug    retrouve l'entité (genre, éditeur...) à partir du slug
+     * @param toFilter      transforme l'entité en critère de filtre sur les jeux
+     */
+    private <T> void addFilter(
+            ModelAndView mav,
+            List<Specification<Game>> filters,
+            String slug,
+            String attributeName,
+            Function<String, T> findBySlug,
+            Function<T, Specification<Game>> toFilter
+    ) {
+        if (slug == null || slug.isBlank()) {
+            return;
+        }
+        T selected = findBySlug.apply(slug);
+        mav.addObject(attributeName, selected);
+        filters.add(toFilter.apply(selected));
     }
 
     /**

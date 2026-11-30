@@ -75,6 +75,34 @@ public class JspUtils {
         return urlOut;
     }
 
+    /**
+     * Génère l'URL d'un filtre de liste en conservant les autres query params (tri, autres filtres).
+     * La pagination est retirée : le nombre de résultats change, on repart de la première page.
+     *
+     * @param currentUrl,   l'URL de la page courante (le path !)
+     * @param currentQuery, les query params actuels (ex. genre=fps&sort=name,asc)
+     * @param filterName,   le nom du filtre (ex. classification)
+     * @param filterValue,  sa valeur ; vide pour retirer le filtre
+     */
+    public String generateFilterUrl(
+        String currentUrl,
+        String currentQuery,
+        String filterName,
+        String filterValue
+    ) {
+        UriComponentsBuilder url = UriComponentsBuilder.fromUriString(currentUrl);
+        if (currentQuery != null && !currentQuery.isEmpty()) {
+            url.query(currentQuery);
+        }
+        if (filterValue == null || filterValue.isEmpty()) {
+            url.replaceQueryParam(filterName);
+        } else {
+            url.replaceQueryParam(filterName, filterValue);
+        }
+        url.replaceQueryParam("page");
+        return url.build().toUriString();
+    }
+
     private UriComponentsBuilder addQueryParam(UriComponentsBuilder uri, String queryParamName, String queryParamValue) {
         if (queryParamName.equals("sort")) {
             String queryAttribute = queryParamValue.split(",")[0];

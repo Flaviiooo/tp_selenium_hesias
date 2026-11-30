@@ -21,9 +21,12 @@ function initSortableSelect() {
                 window.location.href = selectedOption.getAttribute('data-filter-url');
             }
         });
+        // Comparaison exacte du query param (évite que "pegi-1" corresponde à "pegi-18")
+        const params = new URLSearchParams(window.location.search);
         const options = select.querySelectorAll('option');
         options.forEach((option) => {
-            if (window.location.search.includes(option.value)) {
+            const [name, value] = option.value.split('=');
+            if (value !== undefined && params.getAll(name).includes(value)) {
                 option.setAttribute('selected', 'selected');
             }
         });

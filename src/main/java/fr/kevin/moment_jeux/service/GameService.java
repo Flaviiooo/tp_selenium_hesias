@@ -3,7 +3,6 @@ package fr.kevin.moment_jeux.service;
 import fr.kevin.moment_jeux.DTO.GameDTO;
 import fr.kevin.moment_jeux.DTO.GameSearchResultDTO;
 import fr.kevin.moment_jeux.entity.Game;
-import fr.kevin.moment_jeux.entity.Genre;
 import fr.kevin.moment_jeux.entity.Moderator;
 import fr.kevin.moment_jeux.repository.GameRepository;
 import fr.kevin.moment_jeux.service.interfaces.DAOFindByIdInterface;
@@ -13,6 +12,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -42,8 +42,11 @@ public class GameService implements
         return gameRepository.findAll(pageable);
     }
 
-    public Page<Game> findAllByGenre(Genre genre, Pageable pageable) {
-        return gameRepository.findAllByGenre(genre, pageable);
+    /**
+     * Liste des jeux filtrée : les critères (genre, éditeur...) sont combinés dans la Specification.
+     */
+    public Page<Game> findAll(Specification<Game> filters, Pageable pageable) {
+        return gameRepository.findAll(filters, pageable);
     }
 
     /**

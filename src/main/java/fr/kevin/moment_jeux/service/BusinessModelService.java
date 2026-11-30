@@ -27,6 +27,11 @@ public class BusinessModelService implements
         return businessModelRepository.findAllByOrderByNameAsc();
     }
 
+    public BusinessModel findBySlug(String slug) {
+        return businessModelRepository.findBySlug(slug)
+                .orElseThrow(EntityNotFoundException::new);
+    }
+
     @Override
     public BusinessModel findById(Long id) {
         return businessModelRepository.findById(id)

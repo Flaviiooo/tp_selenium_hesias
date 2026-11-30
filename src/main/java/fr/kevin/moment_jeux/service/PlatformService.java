@@ -27,6 +27,11 @@ public class PlatformService implements
         return platformRepository.findAllByOrderByNameAsc();
     }
 
+    public Platform findBySlug(String slug) {
+        return platformRepository.findBySlug(slug)
+                .orElseThrow(EntityNotFoundException::new);
+    }
+
     @Override
     public Platform findById(Long id) {
         return platformRepository.findById(id)

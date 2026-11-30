@@ -15,8 +15,20 @@
         Les jeux
         <c:if test="${not empty selectedGenre}">
             <span class="selected-genre">: ${fn:escapeXml(selectedGenre.name)}</span>
-            <a href="${contextPath}${UrlRoute.URL_GAME}" class="btn-link fs-6 ms-2" title="Voir tous les jeux">
+            <a href="${fn:escapeXml(jspUtils.generateFilterUrl(currentUrl, currentQuery, 'genre', ''))}" class="btn-link fs-6 ms-2" title="Retirer ce filtre">
                 <i class="fa fa-xmark"></i> Tous les genres
+            </a>
+        </c:if>
+        <c:if test="${not empty selectedPublisher}">
+            <span class="selected-publisher">: ${fn:escapeXml(selectedPublisher.name)}</span>
+            <a href="${fn:escapeXml(jspUtils.generateFilterUrl(currentUrl, currentQuery, 'editeur', ''))}" class="btn-link fs-6 ms-2" title="Retirer ce filtre">
+                <i class="fa fa-xmark"></i> Tous les éditeurs
+            </a>
+        </c:if>
+        <c:if test="${not empty selectedPlatform}">
+            <span class="selected-platform">: ${fn:escapeXml(selectedPlatform.name)}</span>
+            <a href="${fn:escapeXml(jspUtils.generateFilterUrl(currentUrl, currentQuery, 'plateforme', ''))}" class="btn-link fs-6 ms-2" title="Retirer ce filtre">
+                <i class="fa fa-xmark"></i> Toutes les plateformes
             </a>
         </c:if>
         <security:authorize access="hasRole('MODERATOR')">
@@ -46,18 +58,65 @@
             <c:set var="sortable" value="publisher.name"/>
             <%@ include file="../component/sortable.jsp" %>
 
+            <div class="sort-filter mt-4 me-3">
+                <select class="form-select sortable-select" aria-label="Filtrer par classification">
+                    <option value="all"
+                            data-filter-url="${fn:escapeXml(jspUtils.generateFilterUrl(currentUrl, currentQuery, 'classification', ''))}"
+                    >
+                        Toutes les classifications
+                    </option>
+                    <c:forEach items="${classifications}" var="filterOption">
+                        <option value="classification=${fn:escapeXml(filterOption.slug)}"
+                                data-filter-url="${fn:escapeXml(jspUtils.generateFilterUrl(currentUrl, currentQuery, 'classification', filterOption.slug))}"
+                                ${selectedClassification.slug == filterOption.slug ? 'selected' : ''}
+                        >
+                            ${fn:escapeXml(filterOption.name)}
+                        </option>
+                    </c:forEach>
+                </select>
+            </div>
+
+            <div class="sort-filter mt-4 me-3">
+                <select class="form-select sortable-select" aria-label="Filtrer par modèle économique">
+                    <option value="all"
+                            data-filter-url="${fn:escapeXml(jspUtils.generateFilterUrl(currentUrl, currentQuery, 'modele-economique', ''))}"
+                    >
+                        Tous les modèles économiques
+                    </option>
+                    <c:forEach items="${businessModels}" var="filterOption">
+                        <option value="modele-economique=${fn:escapeXml(filterOption.slug)}"
+                                data-filter-url="${fn:escapeXml(jspUtils.generateFilterUrl(currentUrl, currentQuery, 'modele-economique', filterOption.slug))}"
+                                ${selectedBusinessModel.slug == filterOption.slug ? 'selected' : ''}
+                        >
+                            ${fn:escapeXml(filterOption.name)}
+                        </option>
+                    </c:forEach>
+                </select>
+            </div>
+
             <%@ include file="../component/filter-reset.jsp" %>
         </div>
 
         <c:set var="page" scope="request" value="${pageGames}"/>
         <%@ include file="../component/pagination-number.jsp" %>
     </div>
-    <div class="row mt-3">
-        <c:forEach items="${pageGames.content}" var="game">
-            <%@ include file="../component/entity/game-card.jsp" %>
-        </c:forEach>
-    </div>
-    <%@ include file="../component/pagination.jsp" %>
+    <c:choose>
+        <c:when test="${pageGames.content.size() > 0}">
+            <div class="row mt-3">
+                <c:forEach items="${pageGames.content}" var="game">
+                    <%@ include file="../component/entity/game-card.jsp" %>
+                </c:forEach>
+            </div>
+            <%@ include file="../component/pagination.jsp" %>
+        </c:when>
+        <c:otherwise>
+            <%-- Les filtres restent affichés au-dessus pour pouvoir les modifier --%>
+            <p class="no-game mt-4">
+                Aucun jeu ne correspond à ces critères.
+                <a href="${fn:escapeXml(currentUrl)}" class="btn-link">Voir tous les jeux</a>
+            </p>
+        </c:otherwise>
+    </c:choose>
 </div>
 
 <%@ include file="../footer.jsp" %>

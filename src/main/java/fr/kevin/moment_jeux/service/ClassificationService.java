@@ -7,6 +7,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -22,6 +23,11 @@ public class ClassificationService implements
         return classificationRepository.findAll();
     }
 
+    public Classification findBySlug(String slug) {
+        return classificationRepository.findBySlug(slug)
+                .orElseThrow(EntityNotFoundException::new);
+    }
+
     @Override
     public Classification findById(Long id) {
         return classificationRepository.findById(id)
@@ -29,7 +35,24 @@ public class ClassificationService implements
     }
 
     @Override
+    /**
+     * Classifications triées par âge (PEGI 3, 7, 12, 16, 18) et non par ordre alphabétique du nom,
+     * qui donnerait PEGI 12, 16, 18, 3, 7. À âge égal (ou sans âge dans le nom), tri par nom.
+     */
     public List<Classification> findAllSorted() {
-        return classificationRepository.findAllByOrderByNameAsc();
+        return classificationRepository.findAll()
+                .stream()
+                .sorted(Comparator
+                        .comparingInt((Classification classification) -> getAge(classification.getName()))
+                        .thenComparing(Classification::getName))
+                .toList();
+    }
+
+    /**
+     * Extrait l'âge du nom ("PEGI 12" -> 12). Sans nombre dans le nom, la classification est placée à la fin.
+     */
+    private int getAge(String name) {
+        String digits = name.replaceAll("\\D", "");
+        return digits.isEmpty() ? Integer.MAX_VALUE : Integer.parseInt(digits);
     }
 }

@@ -27,6 +27,11 @@ public class PublisherService implements
         return publisherRepository.findAllByOrderByNameAsc();
     }
 
+    public Publisher findBySlug(String slug) {
+        return publisherRepository.findBySlug(slug)
+                .orElseThrow(EntityNotFoundException::new);
+    }
+
     @Override
     public Publisher findById(Long id) {
         return publisherRepository.findById(id)
