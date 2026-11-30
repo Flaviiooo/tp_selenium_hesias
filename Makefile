@@ -14,7 +14,7 @@ build: $(DATA_DIR)
 up: $(DATA_DIR)
 	$(DC) up -d --wait
 
-start: build up
+start: build up db
 
 down:
 	$(DC) down
