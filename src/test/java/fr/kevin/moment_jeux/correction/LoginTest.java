@@ -35,21 +35,58 @@ public class LoginTest extends BaseTest {
         assertTrue(Objects.requireNonNull(driver.getCurrentUrl()).endsWith("inscription"));
     }
 
-    @Test
+    @Test // 2.1
     public void testLoginFormElements() {
         driver.get(LOGIN_URL);
 
-        WebElement username = driver.findElement(By.name("username"));
+        WebElement username = waitUntil(By.name("username"));
         assertTrue(username.isDisplayed());
         assertEquals("Pseudo ou email", username.getDomAttribute("placeholder"));
 
-        WebElement password = driver.findElement(By.name("password"));
+        WebElement password = waitUntil(By.name("password"));
         assertEquals("password", password.getDomAttribute("type"));
 
-        WebElement title = driver.findElement(By.tagName("h1"));
+        WebElement title = waitUntil(By.tagName("h1"));
         assertEquals("Se connecter", title.getText());
 
-        assertTrue(driver.findElement(By.partialLinkText("S'inscrire")).isDisplayed());
+        assertTrue(waitUntil(By.partialLinkText("S'inscrire")).isDisplayed());
+    }
+
+    @Test // 3.2
+    public void testLoginAsGamer() {
+        fillLoginFormAs("jacklynhyde", "123", false);
+
+        WebElement submit = waitClickable(By.cssSelector("button[type='submit']"));
+        submit.click();
+
+        assertTrue(waitUntil(By.cssSelector("a.logged-user")).getText().contains("jacklynhyde"));
+    }
+
+    @Test // 3.3
+    public void testLoginWithEmail() {
+        fillLoginFormAs("admin", "123", true);
+
+        assertTrue(waitUntil(By.cssSelector("a.logged-user")).getText().contains("admin"));
+    }
+
+    @Test // 3.4
+    public void testLoginWithWrongPassword() {
+        fillLoginFormAs("admin", "12345", true);
+
+        assertTrue(Objects.requireNonNull(driver.getCurrentUrl()).contains("error"));
+        assertTrue(waitUntil(By.cssSelector("p.invalid-feedback")).getText().contains("Identifiants sont incorrects !"));
+    }
+
+    @Test // 3.6
+    public void testLogout() {
+        fillLoginFormAs("admin", "123", true);
+
+        WebElement buttonLogout = waitClickable(By.xpath("//button[@title='Se déconnecter']"));
+        buttonLogout.click();
+
+        assertTrue(Objects.requireNonNull(driver.getCurrentUrl()).endsWith("login"));
+
+        testGamesPageRedirectsToLogin();
     }
 
 }
