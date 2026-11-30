@@ -5,7 +5,7 @@
         Rédigé le ${dateUtils.getDateFormat(review.createdAt, "dd/MM/yyyy")}
         par <a class="btn-link" href="${UrlRoute.URL_USER}/${review.gamer.uuid}">${fn:escapeXml(review.gamer.nickname)}</a>
     </p>
-    <figcaption class="blockquote-footer text-center">
+    <figcaption class="blockquote-footer mt-1 text-center">
         <c:if test="${not empty review.moderator}">
             Modéré par <cite title="Source Title">${fn:escapeXml(review.moderator.nickname)}</cite> -
             le ${dateUtils.getDateFormat(review.moderatedAt, "dd/MM/yyyy")}

@@ -12,9 +12,7 @@
     </nav>
     <div class="d-flex justify-content-between">
         <div class="d-flex">
-            <!-- Label à afficher -->
             <c:set var="label" scope="request" value="Date"/>
-            <!-- Sur quelle propriété de l'objet on souhaite trier -->
             <c:set var="sortable" value="createdAt"/>
             <%@ include file="component/sortable.jsp" %>
 
@@ -31,7 +29,7 @@
             <%@ include file="component/sortable.jsp" %>
 
             <security:authorize access="hasRole('MODERATOR')">
-                <div class="sort-filter mt-4 me-3">
+                <div class="sort-filter mt-4 me-3 px-3 py-1">
                 <select class="form-select sortable-select">
                     <option value="all" data-filter-url="${fn:escapeXml(currentUrl)}">
                         Tous les commentaires
