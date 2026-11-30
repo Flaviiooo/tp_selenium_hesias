@@ -60,8 +60,8 @@
                             </span>
                         </div>
                         <div class="d-flex justify-content-end">
-                            <form method="POST" action="${UrlRoute.URL_LOGOUT}" autocomplete="off">
-                                <button type="submit" tabindex="3" class="btn btn-link" title="Se déconnecter">
+                            <form method="POST" class="m-0" action="${UrlRoute.URL_LOGOUT}" autocomplete="off">
+                                <button type="submit" tabindex="3" class="btn btn-link my-auto" title="Se déconnecter">
                                     <i class="fa-solid fa-right-from-bracket"></i>
                                 </button>
                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
