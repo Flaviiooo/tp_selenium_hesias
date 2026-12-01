@@ -58,8 +58,8 @@ public abstract class BasePage {
         return driver.getTitle();
     }
 
-    public String getCurrentUrl() {
-        return driver.getCurrentUrl();
+    public boolean isExpectedUrl(String url) {
+        return wait.until(ExpectedConditions.urlContains(url));
     }
 
     public void back() {

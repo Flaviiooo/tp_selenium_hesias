@@ -21,11 +21,11 @@ public class LoginTest extends BaseTest {
 
     @Test // 1.3
     public void testGamesPageRedirectsToLogin() {
-        String url = new GamePage(driver)
+        boolean isLoginUrl = new GamePage(driver)
                 .open()
-                .getCurrentUrl();
+                .isExpectedUrl("login");
 
-        assertTrue(url.endsWith("login"));
+        assertTrue(isLoginUrl);
     }
 
     @Test // 1.4
@@ -34,10 +34,10 @@ public class LoginTest extends BaseTest {
         RegisterPage rp = new RegisterPage(driver).open();
 
         rp.back();
-        assertTrue(rp.getCurrentUrl().endsWith("login"));
+        assertTrue(rp.isExpectedUrl("login"));
 
         rp.forward();
-        assertTrue(rp.getCurrentUrl().endsWith("inscription"));
+        assertTrue(rp.isExpectedUrl("inscription"));
     }
 
     @Test // 2.1
@@ -83,10 +83,10 @@ public class LoginTest extends BaseTest {
         LoginPage lp = new LoginPage(driver)
                 .open();
 
-        String url = lp.loginAs("admin", "12345")
-                .getCurrentUrl();
+        boolean hasError = lp.loginAs("admin", "12345")
+                .isExpectedUrl("error");
 
-        assertTrue(url.contains("error"));
+        assertTrue(hasError);
         assertTrue(lp.getInvalidFeedbackText().contains("Identifiants sont incorrects !"));
     }
 
@@ -97,7 +97,7 @@ public class LoginTest extends BaseTest {
                 .loginAs("admin", "123")
                 .clickLogoutButton();
 
-        assertTrue(lp.getCurrentUrl().endsWith("login"));
+        assertTrue(lp.isExpectedUrl("login"));
     }
 
 }

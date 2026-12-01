@@ -16,13 +16,13 @@ public class RegisterTest extends BaseTest {
                 .registerAs(
                     "gamer123",
                     "gamer123",
-                    "2000-10-10",
+                    "10102000",
                     "gamer123@gmail.com"
                 );
 
         assertTrue(lp.getSuccessCreatedAccountAlert().contains("Votre compte a été créé avec succès !"));
 
-        String loggedUser = lp.loginAs("gamer123@gmail.com","gamer123")
+        String loggedUser = lp.loginAs("gamer123","gamer123")
                 .getLoggedUser();
 
         assertTrue(loggedUser.contains("gamer123"));
