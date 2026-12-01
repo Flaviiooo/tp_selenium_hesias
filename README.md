@@ -63,6 +63,14 @@ Prérequis : Java 25, Docker et `make`
 
    Elle est accessible sur http://localhost:8081
 
+3. Avec la migration des tests lancés via SpringBoot (profil de test), il faut lancer les tests via la commande maven (compatibilité entre windows et wsl)
+
+```bash
+./mvnw test 
+```
+
+
+
 ### Comptes de test
 
 Tous les comptes du jeu de données ont le même mot de passe : `123`.

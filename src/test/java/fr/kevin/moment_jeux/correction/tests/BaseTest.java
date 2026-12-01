@@ -5,9 +5,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.Map;
 
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
+@ActiveProfiles("test")
 public abstract class BaseTest {
 
     protected WebDriver driver;
@@ -15,10 +19,9 @@ public abstract class BaseTest {
     @BeforeEach
     public void setUp() {
         ChromeOptions options = new ChromeOptions();
-        // Désactive la popup "mot de passe trouvé dans une fuite de données"
-        // qui bloque les interactions après la soumission d'un mot de passe faible
+        // Disable the check passsword security from the web browser
         options.setExperimentalOption("prefs", Map.of(
-                "profile.password_manager_leak_detection", false
+            "profile.password_manager_leak_detection", false
         ));
         driver = new ChromeDriver(options);
         driver.manage().window().maximize();

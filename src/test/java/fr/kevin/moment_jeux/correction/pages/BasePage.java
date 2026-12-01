@@ -1,5 +1,6 @@
 package fr.kevin.moment_jeux.correction.pages;
 
+import fr.kevin.moment_jeux.correction.utils.TestConfig;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -11,7 +12,7 @@ import java.time.Duration;
 
 public abstract class BasePage {
 
-    protected static final String BASE_URL = "http://localhost:8081";
+    protected static final String BASE_URL = "http://localhost:" + TestConfig.get("server.port");
     protected static final String LOGIN_URL = BASE_URL + "/login";
     protected static final String GAME_URL = BASE_URL + "/jeu";
     protected static final String REGISTER_URL = BASE_URL + "/inscription";
