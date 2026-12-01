@@ -8,32 +8,69 @@ public class LoginPage extends BasePage {
     private final By username = By.name("username");
     private final By password = By.name("password");
     private final By buttonSubmit = By.cssSelector("button[type='submit']");
-    private final By registerLink = By.cssSelector("a[href='/inscription']");
-    private final By invalidFeedback = By.cssSelector("p.invalid-feedback");
-    private final By accountCreatedSuccess = By.cssSelector("div.alert");
+    private final By heading = By.tagName("h1");
+    private final By registerLink = By.partialLinkText("S'inscrire");
+    private final By errorMessage = By.cssSelector("p.invalid-feedback");
 
     public LoginPage(WebDriver driver) {
         super(driver);
     }
 
     public LoginPage open() {
-        goTo(LOGIN_URL);
+        goTo(LOGIN_PATH);
         return this;
     }
 
     public HomePage loginAs(String login, String pwd) {
-        type(username, login);
-        type(password, pwd);
-        click(buttonSubmit);
+        fillForm(login, pwd);
+        clickAndWaitReload(buttonSubmit);
         return new HomePage(driver);
     }
 
-    public String getInvalidFeedbackText() {
-        return getText(invalidFeedback);
+    public HomePage loginWithEnter(String login, String pwd) {
+        fillForm(login, pwd);
+        keyEnterAndWaitReload(password);
+        return new HomePage(driver);
     }
 
-    public String getSuccessCreatedAccountAlert() {
-        return getText(accountCreatedSuccess);
+    public void loginExpectingError(String login, String pwd) {
+        fillForm(login, pwd);
+        click(buttonSubmit);
+        isExpectedUrl("error");
+    }
+
+    private void fillForm(String login, String pwd) {
+        type(username, login);
+        type(password, pwd);
+    }
+
+    public String getErrorMessage() {
+        return getText(errorMessage);
+    }
+
+    public String getUsernamePlaceholder() {
+        return waitVisible(username).getDomAttribute("placeholder");
+    }
+
+    public String getPasswordFieldType() {
+        return waitVisible(password).getDomAttribute("type");
+    }
+
+    public String getHeading() {
+        return getText(heading);
+    }
+
+    public boolean hasRegisterLink() {
+        return isPresent(registerLink);
+    }
+
+    public RegisterPage goToRegister() {
+        clickAndWaitReload(registerLink);
+        return new RegisterPage(driver);
+    }
+
+    public boolean isDisplayed() {
+        return isExpectedUrl(LOGIN_PATH) && isPresent(username);
     }
 
 }
