@@ -539,128 +539,30 @@ Ce que doit faire le test :
 ### Contexte
 
 
-Hier, vos tests contenaient tout : les sélecteurs, les attentes, les clics et les assertions. Aujourd'hui, vous reprenez l'ensemble de ces tests avec l'architecture Page Object Model.
+Hier, vos tests contenaient tout : les sélecteurs, les attentes, les clics et les assertions. Aujourd'hui, vous passez à l'architecture Page Object Model : vous réécrivez les tests d'hier, puis vous écrivez tous les suivants directement en POM.
+
+Les classes Page vous sont fournies : votre travail porte uniquement sur l'écriture des tests. Prenez le temps de lire leur code avant de commencer, pour savoir quelles méthodes sont à votre disposition et ce que chacune renvoie.
+
+| Classe              | Rôle                                                                                       |
+|---------------------|--------------------------------------------------------------------------------------------|
+| `BasePage`          | Classe parente de toutes les pages : driver, attentes, messages flash, pop-ups, historique |
+| `AuthenticatedPage` | Classe parente des pages accessibles une fois connecté : pseudo, déconnexion, fil d'Ariane |
+| `LoginPage`         | Page de connexion                                                                          |
+| `RegisterPage`      | Page d'inscription                                                                         |
+| `HomePage`          | Page d'accueil, liste des commentaires et modération                                       |
+| `SearchBar`         | Barre de recherche de l'en-tête et sa liste de résultats                                   |
+| `Footer`            | Footer et ses trois classements                                                            |
+| `GameListPage`      | Liste des jeux (`/jeu`) : pagination, tri, filtres                                         |
+| `GamePage`          | Fiche d'un jeu et ses commentaires                                                         |
+| `NewGamePage`       | Formulaire d'ajout d'un jeu                                                                |
+| `ProfilePage`       | Page profil d'un utilisateur                                                               |
+| `UploadImagePage`   | Formulaire de téléversement de l'image d'un jeu                                            |
 
 À la fin de la journée :
-- chaque page de l'application est représentée par une classe
 - les tests ne contiennent plus aucun `By`, `findElement` ou `WebDriverWait`
 - les classes de test du jour 1 ont disparu, remplacées par leur version POM
 
-Dans `fr.kevin.moment_jeux.selenium`, créez deux packages : `pages` et `tests`. Le code du jour 1 reste à sa place le temps de la migration : il vous sert de référence pour retrouver vos sélecteurs.
-
-
-###  Partie 1 : Mise en place du POM
-
-
-#### Exercice 1.1 : Créer `BasePage.java`
-
-
-- **Consigne** : Créer une classe abstraite `BasePage` dans le package `pages`
-- **Rôle** : Classe parente de toutes les pages, elle contient le driver, l'attente et les méthodes utilitaires
-
-| Méthode                         | Rôle                                                     | Retour       |
-|---------------------------------|----------------------------------------------------------|--------------|
-| `BasePage(WebDriver driver)`    | Constructeur, initialise l'attente à 10 secondes         | -            |
-| `goTo(String path)`             | Ouvre `BASE_URL` + `path`                                | `void`       |
-| `waitVisible(By locator)`       | Attend qu'un élément soit visible                        | `WebElement` |
-| `waitClickable(By locator)`     | Attend qu'un élément soit cliquable                      | `WebElement` |
-| `click(By locator)`             | Attend que l'élément soit cliquable, puis clique dessus  | `void`       |
-| `type(By locator, String text)` | Vide le champ, puis tape le texte                        | `void`       |
-| `getText(By locator)`           | Renvoie le texte d'un élément visible                    | `String`     |
-| `isPresent(By locator)`         | Indique si au moins un élément correspond, sans attendre | `boolean`    |
-| `getPageTitle()`                | Renvoie le titre de la page                              | `String`     |
-
-- Attributs de la classe :
-  - `protected static final String BASE_URL`
-  - `protected final WebDriver driver`
-  - `protected final WebDriverWait wait`
-
-Toutes ces méthodes sont `protected`, sauf `getPageTitle()`.
-
-
-#### Exercice 1.2 : Les éléments présents sur toutes les pages
-
-
-Les messages de confirmation (ou d'erreur) et les pop-ups JavaScript peuvent apparaître sur n'importe quelle page.
-
-- **Consigne** : Ajouter dans `BasePage` les méthodes publiques suivantes
-
-| Méthode                    | Rôle                                                 | Retour    |
-|----------------------------|------------------------------------------------------|-----------|
-| `getFlashMessage()`        | Renvoie le texte du message affiché en haut de page  | `String`  |
-| `isFlashMessageGone()`     | Attend que le message disparaisse                    | `boolean` |
-| `getAlertText()`           | Attend la pop-up JavaScript et renvoie son texte     | `String`  |
-| `acceptAlert()`            | Clique sur "OK" dans la pop-up                       | `void`    |
-| `dismissAlert()`           | Clique sur "Annuler" dans la pop-up                  | `void`    |
-
-
-#### Exercice 1.3 : Mettre à jour `BaseTest.java`
-
-
-- **Consigne** : Déplacer `BaseTest` dans le package `tests`
-
-`BaseTest` ne doit plus contenir que l'ouverture et la fermeture du navigateur. Les méthodes `login()` et l'attribut `wait` du jour 1 n'ont plus leur place ici : la connexion devient une action de page, et les attentes passent toutes par `BasePage`.
-
-
-###  Partie 2 : Connexion et inscription
-
-
-#### Exercice 2.1 : Créer `AuthenticatedPage.java`
-
-
-Une fois connecté, toutes les pages partagent le même en-tête : le pseudo de l'utilisateur, le bouton de déconnexion et la barre de recherche.
-
-- **Consigne** : Créer une classe abstraite `AuthenticatedPage` dans le package `pages`, elle hérite de `BasePage`
-- **Rôle** : Classe parente de toutes les pages accessibles une fois connecté
-
-| Méthode               | Rôle                                                  | Retour        |
-|-----------------------|-------------------------------------------------------|---------------|
-| `getLoggedUserName()` | Renvoie le pseudo affiché en haut à droite            | `String`      |
-| `logout()`            | Clique sur le bouton de déconnexion                   | `LoginPage`   |
-| `openProfile()`       | Clique sur le pseudo de l'utilisateur connecté        | `ProfilePage` |
-
-Les classes `LoginPage` et `ProfilePage` n'existent pas encore : créez-les vides pour l'instant.
-
-
-#### Exercice 2.2 : Créer `HomePage.java`
-
-
-- **Consigne** : Créer une classe `HomePage` dans le package `pages`, elle hérite de `AuthenticatedPage`
-- **Rôle** : Représente la page d'accueil, avec la liste des commentaires
-
-| Méthode                    | Rôle                              | Retour     |
-|----------------------------|-----------------------------------|------------|
-| `HomePage(WebDriver driver)` | Constructeur                    | -          |
-| `open()`                   | Ouvre la page d'accueil           | `HomePage` |
-
-Vous compléterez cette classe au fil de la journée.
-
-
-#### Exercice 2.3 : Créer `LoginPage.java`
-
-
-- **Consigne** : Compléter la classe `LoginPage`, elle hérite de `BasePage`
-- **Rôle** : Représente la page de connexion
-
-| Méthode                                         | Rôle                                                       | Retour         |
-|-------------------------------------------------|------------------------------------------------------------|----------------|
-| `open()`                                        | Ouvre `/login`                                             | `LoginPage`    |
-| `loginAs(String login, String password)`        | Se connecte en cliquant sur le bouton                      | `HomePage`     |
-| `loginWithEnter(String login, String password)` | Se connecte en validant avec la touche Entrée              | `HomePage`     |
-| `loginExpectingError(String login, String password)` | Tente de se connecter avec de mauvais identifiants   | `LoginPage`    |
-| `getErrorMessage()`                             | Renvoie le message d'erreur                                | `String`       |
-| `getUsernamePlaceholder()`                      | Renvoie le placeholder du champ pseudo                     | `String`       |
-| `getPasswordFieldType()`                        | Renvoie le type du champ mot de passe                      | `String`       |
-| `getHeading()`                                  | Renvoie le titre `h1` de la page                           | `String`       |
-| `hasRegisterLink()`                             | Indique si le lien "S'inscrire" est présent                | `boolean`      |
-| `goToRegister()`                                | Clique sur le lien "S'inscrire"                            | `RegisterPage` |
-| `isDisplayed()`                                 | Indique si on est bien sur la page de connexion            | `boolean`      |
-
-
-#### Exercice 2.4 : Réécrire `LoginTest`
-
-
-- **Consigne** : Créer une nouvelle classe `LoginTest` dans le package `tests`, et y réécrire tous les tests de connexion et de déconnexion du jour 1
+Dans `fr.kevin.moment_jeux.selenium`, placez les pages fournies dans un package `pages`, et créez un package `tests`. Le code du jour 1 reste à sa place le temps de la migration.
 
 Chaque test doit se lire comme un scénario, par exemple :
 
@@ -671,241 +573,419 @@ String user = new LoginPage(driver)
     .getLoggedUserName();
 ```
 
+
+###  Partie 1 : Mise en place du POM
+
+
+#### Exercice 1.1 : Mettre à jour `BaseTest.java`
+
+
+- **Consigne** : Déplacer `BaseTest` dans le package `tests`
+
+`BaseTest` ne doit plus contenir que l'ouverture et la fermeture du navigateur. Les méthodes `login()` et l'attribut `wait` du jour 1 n'ont plus leur place ici : la connexion devient une action de page, et les attentes passent toutes par `BasePage`.
+
+
+###  Partie 2 : Connexion et inscription
+
+
 Pour les tests qui vérifient une redirection vers `/login` (page protégée, déconnexion), c'est `isDisplayed()` de la `LoginPage` qui fait foi, pas l'URL lue dans le test.
 
 
-#### Exercice 2.5 : Créer `RegisterPage.java`
+#### Exercice 2.1 : La page de connexion
 
 
-- **Consigne** : Créer une classe `RegisterPage` dans le package `pages`, elle hérite de `BasePage`
-- **Rôle** : Représente la page d'inscription
+- **Consigne** : Créer une classe `LoginTest` dans le package `tests`, et un test `testLoginPageIsDisplayed()`
 
-| Méthode                                                                  | Rôle                                                | Retour         |
-|--------------------------------------------------------------------------|-----------------------------------------------------|----------------|
-| `open()`                                                                 | Ouvre `/inscription`                                | `RegisterPage` |
-| `fillForm(String nickname, String email, String birthDate, String password)` | Remplit les quatre champs                      | `RegisterPage` |
-| `submit()`                                                               | Envoie un formulaire valide                         | `LoginPage`    |
-| `submitExpectingErrors()`                                                | Envoie un formulaire invalide                       | `RegisterPage` |
-| `getErrorMessages()`                                                     | Renvoie tous les messages d'erreur affichés         | `List<String>` |
-| `getNicknameError()`                                                     | Renvoie le message d'erreur du pseudo               | `String`       |
+Ce que doit faire le test :
+- Ouvrir la page de connexion
+- Vérifier que le titre de la page est "Se connecter"
 
 
-#### Exercice 2.6 : Réécrire `RegisterTest`
+#### Exercice 2.2 : Page protégée
 
 
-- **Consigne** : Créer une nouvelle classe `RegisterTest` dans le package `tests`, et y réécrire les tests d'inscription du jour 1
+- **Consigne** : Créer un test `testGamesPageRedirectsToLogin()` dans `LoginTest`
 
-Le message "Votre compte a été créé avec succès !" se lit avec `getFlashMessage()` sur la `LoginPage` renvoyée par `submit()`.
+Ce que doit faire le test :
+- Ouvrir la liste des jeux sans être connecté
+- Vérifier qu'on est redirigé vers la page de connexion
 
 
-#### Exercice 2.7 : Naviguer dans l'historique
+#### Exercice 2.3 : Naviguer dans l'historique
 
 
-- **Consigne** : Réécrire `testNavigateBackToLogin()` dans `LoginTest`
+- **Consigne** : Créer un test `testNavigateBackToLogin()` dans `LoginTest`
 
-Ajoutez dans `BasePage` ce qu'il faut pour revenir en arrière et avancer dans l'historique. Réfléchissez au type de retour : la page ne peut pas savoir sur quelle page on arrive.
+Ce que doit faire le test :
+- Ouvrir la page de connexion, puis la page d'inscription
+- Revenir en arrière et vérifier qu'on est de nouveau sur la page de connexion
+- Avancer et vérifier qu'on est sur la page d'inscription
+
+`back()` et `forward()` ne renvoient rien : la page ne peut pas savoir sur quelle page on arrive. C'est au test de créer la page attendue.
+
+
+#### Exercice 2.4 : Les éléments de la page de connexion
+
+
+- **Consigne** : Créer un test `testLoginFormElements()` dans `LoginTest`
+
+Ce que doit faire le test :
+- Ouvrir la page de connexion
+- Vérifier que le placeholder du champ pseudo est "Pseudo ou email"
+- Vérifier que le champ mot de passe est de type `password`
+- Vérifier que le `h1` contient "Se connecter"
+- Vérifier la présence du lien "S'inscrire"
+
+
+#### Exercice 2.5 : Se connecter
+
+
+- **Consigne** : Créer un test `testLoginAsGamer()` dans `LoginTest`
+
+Ce que doit faire le test :
+- Se connecter avec `jacklynhyde` / `123`
+- Vérifier qu'on arrive sur la page d'accueil (titre "Avis")
+- Vérifier que le pseudo affiché en haut à droite est "jacklynhyde"
+
+
+#### Exercice 2.6 : Se connecter avec son email
+
+
+- **Consigne** : Créer un test `testLoginWithEmail()` dans `LoginTest`
+
+Ce que doit faire le test :
+- Se connecter avec `admin@gmail.com` / `123`, en validant avec la touche Entrée
+- Vérifier que le pseudo affiché est "admin"
+
+
+#### Exercice 2.7 : Mauvais identifiants
+
+
+- **Consigne** : Créer un test `testLoginWithWrongPassword()` dans `LoginTest`
+
+Ce que doit faire le test :
+- Se connecter avec `admin` et un mauvais mot de passe
+- Vérifier que le message "Identifiants sont incorrects !" s'affiche
+
+
+#### Exercice 2.8 : Se déconnecter
+
+
+- **Consigne** : Créer un test `testLogout()` dans `LoginTest`
+
+Ce que doit faire le test :
+- Se connecter avec `admin`, puis se déconnecter
+- Vérifier qu'on revient sur la page de connexion
+- Ouvrir la liste des jeux et vérifier qu'on est redirigé vers la page de connexion
+
+
+#### Exercice 2.9 : Créer un compte
+
+
+- **Consigne** : Créer une classe `RegisterTest` dans le package `tests`, et un test `testRegisterNewGamer()`
+
+Ce que doit faire le test :
+- Ouvrir la page d'inscription
+- Remplir le formulaire avec un pseudo, un email, une date de naissance et un mot de passe (penser à l'unicité du pseudo et de l'email !)
+- Vérifier qu'on arrive sur la page de connexion avec le message "Votre compte a été créé avec succès !"
+- Se connecter avec le nouveau compte et vérifier le pseudo affiché
+
+
+#### Exercice 2.10 : Formulaire d'inscription vide
+
+
+- **Consigne** : Créer un test `testRegisterWithEmptyForm()` dans `RegisterTest`
+
+Ce que doit faire le test :
+- Envoyer le formulaire d'inscription sans rien remplir
+- Vérifier que 4 messages d'erreur sont affichés
+- Vérifier que l'un d'eux est "Le pseudo est obligatoire"
+
+
+#### Exercice 2.11 : Pseudo invalide
+
+
+- **Consigne** : Créer un test `testRegisterWithInvalidNickname()` dans `RegisterTest`
+
+Ce que doit faire le test :
+- Remplir le formulaire correctement, sauf le pseudo : "é"
+- Vérifier que le message d'erreur du pseudo commence par "Le pseudo doit contenir entre 3 et 30 caractères"
 
 
 ###  Partie 3 : Les composants communs
 
 
-La barre de recherche et le footer apparaissent sur toutes les pages une fois connecté. Plutôt que de dupliquer leurs méthodes dans chaque page, vous allez en faire des composants.
+La barre de recherche et le footer apparaissent sur toutes les pages une fois connecté. On y accède depuis n'importe quelle page connectée avec `getSearchBar()` et `getFooter()`.
+
+La barre de recherche interroge le serveur à partir de 2 caractères, 300 ms après la dernière frappe. Elle affiche au maximum 5 jeux, dont le nom **ou** le genre contient le texte saisi.
 
 
-#### Exercice 3.1 : Créer `SearchBar.java`
+#### Exercice 3.1 : La recherche
 
 
-- **Consigne** : Créer une classe `SearchBar` dans le package `pages`, elle hérite de `BasePage`
-- **Rôle** : Représente la barre de recherche de l'en-tête et sa liste de résultats
+- **Consigne** : Créer une classe `SearchTest` dans le package `tests`, et un test `testSearchCraft()`
 
-| Méthode                    | Rôle                                                       | Retour         |
-|----------------------------|------------------------------------------------------------|----------------|
-| `search(String text)`      | Tape le texte dans la barre de recherche                   | `SearchBar`    |
-| `getResultNames()`         | Attend les résultats et renvoie les noms des jeux          | `List<String>` |
-| `getResultGenres()`        | Attend les résultats et renvoie les genres affichés        | `List<String>` |
-| `isNoResultDisplayed()`    | Indique si le message "Aucun jeu trouvé" est affiché       | `boolean`      |
-| `isResultListDisplayed()`  | Indique si une liste de résultats est affichée             | `boolean`      |
-| `close()`                  | Ferme la liste avec la touche Échap                        | `SearchBar`    |
-| `getInputValue()`          | Renvoie le contenu du champ de recherche                   | `String`       |
-| `openResult(String name)`  | Clique sur le résultat portant ce nom                      | `GamePage`     |
-
-- **Consigne** : Ajouter une méthode `getSearchBar()` dans `AuthenticatedPage`, qui renvoie une `SearchBar`
-
-Créez une classe `GamePage` vide, vous la compléterez dans la partie 4.
+Ce que doit faire le test :
+- Se connecter et taper "craft" dans la barre de recherche
+- Vérifier qu'il y a 4 résultats
+- Vérifier que le premier résultat est "Minecraft"
 
 
-#### Exercice 3.2 : Réécrire `SearchTest`
+#### Exercice 3.2 : Aucun résultat
 
 
-- **Consigne** : Créer une nouvelle classe `SearchTest` dans le package `tests`, et y réécrire les tests de recherche du jour 1
+- **Consigne** : Créer un test `testSearchWithoutResult()` dans `SearchTest`
 
-`isResultListDisplayed()` sert à vérifier une absence : elle ne doit pas faire attendre le test 10 secondes.
-
-
-#### Exercice 3.3 : Créer `Footer.java`
-
-
-- **Consigne** : Créer une classe `Footer` dans le package `pages`, elle hérite de `BasePage`
-- **Rôle** : Représente le footer et ses trois classements
-
-| Méthode                             | Rôle                                                              | Retour          |
-|-------------------------------------|-------------------------------------------------------------------|-----------------|
-| `scrollTo()`                        | Fait défiler la page jusqu'au footer                              | `Footer`        |
-| `getMostReviewedGamesCount()`       | Renvoie le nombre de liens de "Les jeux les plus commentés"       | `int`           |
-| `getBestReviewsCount()`             | Renvoie le nombre de liens de "Les avis les mieux notés"          | `int`           |
-| `getTopGenresCount()`               | Renvoie le nombre de liens de "Les genres les plus représentés"   | `int`           |
-| `getMostReviewedGameName(int index)`| Renvoie le nom d'un jeu du classement                             | `String`        |
-| `openMostReviewedGame(int index)`   | Clique sur un jeu et bascule sur le nouvel onglet                 | `GamePage`      |
-| `getTopGenreName(int index)`        | Renvoie le nom d'un genre du classement                           | `String`        |
-| `openTopGenre(int index)`           | Clique sur un genre et bascule sur le nouvel onglet               | `GameListPage`  |
-
-- **Consigne** : Ajouter une méthode `getFooter()` dans `AuthenticatedPage`, qui renvoie un `Footer`
-- **Consigne** : Ajouter dans `BasePage` une méthode `closeTab()` qui ferme l'onglet courant et revient sur l'onglet restant
-
-Le clic sur les liens du footer pose problème depuis hier : la solution trouvée au jour 1 doit maintenant se trouver à un seul endroit.
+Ce que doit faire le test :
+- Rechercher "zzz"
+- Vérifier que le message "Aucun jeu trouvé" s'affiche
 
 
-#### Exercice 3.4 : Réécrire `FooterTest`
+#### Exercice 3.3 : Recherche par genre
 
 
-- **Consigne** : Créer une nouvelle classe `FooterTest` dans le package `tests`, et y réécrire les tests du footer du jour 1
+- **Consigne** : Créer un test `testSearchByGenre()` dans `SearchTest`
+
+Ce que doit faire le test :
+- Rechercher "fps" et vérifier que les 4 résultats affichent bien le genre "FPS"
+- Rechercher "rpg" et vérifier que 5 résultats seulement sont affichés
+
+
+#### Exercice 3.4 : Moins de 2 caractères
+
+
+- **Consigne** : Créer un test `testSearchTooShort()` dans `SearchTest`
+
+Ce que doit faire le test :
+- Taper "w" dans la barre de recherche
+- Vérifier qu'aucune liste de résultats n'est affichée
+
+
+#### Exercice 3.5 : Fermer et cliquer
+
+
+- **Consigne** : Créer un test `testSearchEscapeAndClick()` dans `SearchTest`
+
+Ce que doit faire le test :
+- Rechercher "pok", puis fermer la liste avec la touche Échap
+- Vérifier que la liste a disparu et que le champ est vide
+- Rechercher "zelda" et cliquer sur le résultat
+- Vérifier qu'on arrive sur la fiche de "Zelda : Tears of the Kingdom"
+
+
+#### Exercice 3.6 : Défiler jusqu'au footer
+
+
+- **Consigne** : Créer une classe `FooterTest` dans le package `tests`, et un test `testScrollToFooter()`
+
+Ce que doit faire le test :
+- Se connecter et faire défiler la page jusqu'au footer
+- Vérifier que les trois listes du footer contiennent chacune au moins un lien
+
+
+#### Exercice 3.7 : Un onglet de plus
+
+
+Les liens du footer s'ouvrent dans un nouvel onglet : la page renvoyée est déjà celle du nouvel onglet. `closeTab()` le ferme et revient sur l'onglet d'origine.
+
+- **Consigne** : Créer un test `testMostReviewedGameOpensInNewTab()` dans `FooterTest`
+
+Ce que doit faire le test :
+- Se connecter et cliquer sur le premier jeu de la liste "Les jeux les plus commentés"
+- Sur le nouvel onglet, vérifier que l'URL contient `/jeu/`
+- Vérifier que le titre de l'onglet est le nom du jeu cliqué
+- Fermer l'onglet et vérifier qu'on est revenu sur l'onglet d'origine
+
+
+#### Exercice 3.8 : Filtrer par genre depuis le footer
+
+
+- **Consigne** : Créer un test `testTopGenreLink()` dans `FooterTest`
+
+Ce que doit faire le test :
+- Se connecter et cliquer sur le premier genre de la liste "Les genres les plus représentés"
+- Sur le nouvel onglet, vérifier que le genre affiché dans le titre est celui cliqué
+- Vérifier que tous les jeux affichés sont de ce genre
 
 
 ###  Partie 4 : Les jeux
 
 
-#### Exercice 4.1 : Créer `GameListPage.java`
+#### Exercice 4.1 : Ajouter un commentaire
 
 
-- **Consigne** : Créer une classe `GameListPage` dans le package `pages`, elle hérite de `AuthenticatedPage`
-- **Rôle** : Représente la page `/jeu`
+- **Consigne** : Créer une classe `ReviewTest` dans le package `tests`, et un test `testAddReview()`
 
-| Méthode                    | Rôle                                                       | Retour         |
-|----------------------------|------------------------------------------------------------|----------------|
-| `open()`                   | Ouvre `/jeu`                                               | `GameListPage` |
-| `getGameNames()`           | Renvoie les noms des jeux affichés, dans l'ordre           | `List<String>` |
-| `getGameGenres()`          | Renvoie les genres des jeux affichés                       | `List<String>` |
-| `getPaginationText()`      | Renvoie le texte "page X sur Y"                            | `String`       |
-| `getSelectedGenre()`       | Renvoie le genre affiché dans le titre, s'il y en a un     | `String`       |
-| `nextPage()`               | Va à la page suivante                                      | `GameListPage` |
-| `lastPage()`               | Va à la dernière page                                      | `GameListPage` |
-| `hasNextPage()`            | Indique si le lien vers la page suivante existe            | `boolean`      |
-| `hasLastPage()`            | Indique si le lien vers la dernière page existe            | `boolean`      |
-| `sortByNameAsc()`          | Trie les jeux par nom, ordre croissant                     | `GameListPage` |
-| `resetFilters()`           | Clique sur l'icône de réinitialisation des filtres         | `GameListPage` |
-| `openGame(String name)`    | Clique sur la carte du jeu portant ce nom                  | `GamePage`     |
+Ce que doit faire le test :
+- Se connecter avec `jacklynhyde` et ouvrir la fiche de "Portal 2"
+- Ouvrir le formulaire de commentaire
+- Remplir la description et la note (15.5), puis valider
+- Vérifier le message "Votre commentaire a bien été enregistré, il est actuellement en attente de modération !"
 
 
-#### Exercice 4.2 : Compléter `GamePage.java`
+#### Exercice 4.2 : Le message disparaît
 
 
-- **Consigne** : Compléter la classe `GamePage`, elle hérite de `AuthenticatedPage`
-- **Rôle** : Représente la fiche d'un jeu et ses commentaires
+Les messages de confirmation disparaissent tout seuls au bout de 8 secondes.
 
-| Méthode                              | Rôle                                                         | Retour         |
-|--------------------------------------|--------------------------------------------------------------|----------------|
-| `open(String slug)`                  | Ouvre `/jeu/{slug}`                                          | `GamePage`     |
-| `getName()`                          | Renvoie le nom du jeu                                        | `String`       |
-| `getPublisher()`                     | Renvoie l'éditeur                                            | `String`       |
-| `getGenre()`                         | Renvoie le genre                                             | `String`       |
-| `getReleaseDate()`                   | Renvoie la date de sortie, au format `dd/MM/yyyy`            | `String`       |
-| `getPlatforms()`                     | Renvoie la liste des plateformes                             | `List<String>` |
-| `openReviewForm()`                   | Clique sur le "+" et attend que le formulaire soit visible   | `GamePage`     |
-| `addReview(String description, String rating)` | Remplit et envoie le formulaire de commentaire     | `GamePage`     |
-| `isReviewFormDisplayed()`            | Indique si le formulaire de commentaire est visible          | `boolean`      |
-| `getReviewFormErrors()`              | Renvoie les messages d'erreur du formulaire                  | `List<String>` |
-| `getFirstReviewExcerpt()`            | Renvoie l'extrait du premier commentaire                     | `String`       |
-| `isFirstReviewFullTextDisplayed()`   | Indique si le texte complet du premier commentaire est visible | `boolean`    |
-| `expandFirstReview()`                | Clique sur l'extrait du premier commentaire                  | `GamePage`     |
-| `getFirstReviewFullText()`           | Attend et renvoie le texte complet du premier commentaire    | `String`       |
+- **Consigne** : Créer un test `testFlashMessageDisappears()` dans `ReviewTest`
+
+Ce que doit faire le test :
+- Ajouter un commentaire comme dans l'exercice précédent
+- Vérifier que le message est visible, puis qu'il disparaît
 
 
-#### Exercice 4.3 : Réécrire `ReviewTest`
+#### Exercice 4.3 : Note invalide
 
 
-- **Consigne** : Créer une nouvelle classe `ReviewTest` dans le package `tests`, et y réécrire les tests de commentaires du jour 1
+- **Consigne** : Créer un test `testAddReviewWithInvalidRating()` dans `ReviewTest`
 
-Pour le test du message qui disparaît, l'attente plus longue doit rester dans les pages.
-
-
-#### Exercice 4.4 : Créer `NewGamePage.java`
-
-
-- **Consigne** : Créer une classe `NewGamePage` dans le package `pages`, elle hérite de `AuthenticatedPage`
-- **Rôle** : Représente le formulaire d'ajout d'un jeu
-
-| Méthode                                    | Rôle                                                      | Retour         |
-|--------------------------------------------|-----------------------------------------------------------|----------------|
-| `open()`                                   | Ouvre `/jeu/nouveau`                                      | `NewGamePage`  |
-| `setName(String name)`                     | Remplit le nom                                            | `NewGamePage`  |
-| `setReleaseDate(String date)`              | Remplit la date de sortie                                 | `NewGamePage`  |
-| `setDescription(String description)`       | Remplit la description                                    | `NewGamePage`  |
-| `selectGenre(String genre)`                | Choisit un genre par son texte                            | `NewGamePage`  |
-| `selectClassification(String classification)` | Choisit une classification par son texte              | `NewGamePage`  |
-| `selectBusinessModel(String model)`        | Choisit un modèle économique par son texte                | `NewGamePage`  |
-| `selectPublisher(String publisher)`        | Choisit un éditeur par son texte                          | `NewGamePage`  |
-| `selectPlatforms(String... platforms)`     | Sélectionne une ou plusieurs plateformes                  | `NewGamePage`  |
-| `deselectPlatform(String platform)`        | Désélectionne une plateforme                              | `NewGamePage`  |
-| `getSelectedGenre()`                       | Renvoie le genre sélectionné                              | `String`       |
-| `getSelectedClassification()`              | Renvoie la classification sélectionnée                    | `String`       |
-| `getSelectedPublisher()`                   | Renvoie l'éditeur sélectionné                             | `String`       |
-| `getSelectedPlatforms()`                   | Renvoie les plateformes sélectionnées                     | `List<String>` |
-| `getPlatformsSummary()`                    | Renvoie le texte du champ au-dessus de la liste           | `String`       |
-| `submit()`                                 | Envoie un formulaire valide                               | `GamePage`     |
-| `submitExpectingErrors()`                  | Envoie un formulaire invalide                             | `NewGamePage`  |
-| `getErrorMessages()`                       | Renvoie les messages d'erreur affichés                    | `List<String>` |
+Ce que doit faire le test :
+- Envoyer un commentaire avec la note 25
+- Vérifier que le formulaire est toujours ouvert et qu'il affiche "La note doit être au maximum de 20"
 
 
-#### Exercice 4.5 : Réécrire `NewGameTest`
+#### Exercice 4.4 : Lire un commentaire en entier
 
 
-- **Consigne** : Créer une nouvelle classe `NewGameTest` dans le package `tests`, et y réécrire les tests du formulaire d'ajout de jeu du jour 1
+Sur les cartes de commentaire, seul un extrait est affiché. Un clic sur l'extrait affiche le texte complet.
+
+- **Consigne** : Créer un test `testReadFullReview()` dans `ReviewTest`
+
+Ce que doit faire le test :
+- Se connecter et ouvrir la fiche d'un jeu
+- Vérifier que le texte complet du premier commentaire n'est pas affiché, et retenir son extrait
+- Cliquer sur l'extrait
+- Vérifier que le texte complet est affiché et qu'il est plus long que l'extrait
 
 
-#### Exercice 4.6 : Réécrire `GameListTest` et `GameTest`
+#### Exercice 4.5 : Les listes déroulantes
 
 
-- **Consigne** : Si vous avez réalisé les exercices de la partie 6 du jour 1, réécrivez-les avec `GameListPage` et `GamePage`
+- **Consigne** : Créer une classe `NewGameTest` dans le package `tests`, et un test `testSelectGameFields()`
+
+Ce que doit faire le test :
+- Se connecter avec `admin` et ouvrir le formulaire d'ajout de jeu
+- Choisir le genre "RPG", la classification "PEGI 16" et l'éditeur "Nintendo"
+- Vérifier, pour chacune des listes, que l'option sélectionnée est la bonne
+
+
+#### Exercice 4.6 : La sélection multiple
+
+
+- **Consigne** : Créer un test `testSelectPlatforms()` dans `NewGameTest`
+
+Ce que doit faire le test :
+- Sur le formulaire d'ajout de jeu, sélectionner les plateformes "PC", "PS5" et "Switch"
+- Vérifier que 3 plateformes sont sélectionnées
+- Désélectionner "PS5" et vérifier qu'il en reste 2
+- Vérifier que le champ texte au-dessus de la liste affiche les plateformes choisies
+
+
+#### Exercice 4.7 : Formulaire de jeu incomplet
+
+
+- **Consigne** : Créer un test `testCreateGameWithoutPlatform()` dans `NewGameTest`
+
+Ce que doit faire le test :
+- Remplir le nom, la date de sortie et la description, sans choisir de plateforme
+- Valider le formulaire
+- Vérifier que le message "Choisissez au moins une plateforme" s'affiche
+
+
+#### Exercice 4.8 : Liste des jeux
+
+
+- **Consigne** : Créer une classe `GameListTest` dans le package `tests`, et un test `testGamesFirstPage()`
+
+Ce que doit faire le test :
+- Se connecter et ouvrir la liste des jeux
+- Vérifier que 6 jeux sont affichés et que le texte de pagination est "page 1 sur 4"
+- Vérifier que le premier jeu est le plus récent : "Counter Strike 2"
+
+
+#### Exercice 4.9 : Pagination
+
+
+- **Consigne** : Créer un test `testGamesPagination()` dans `GameListTest`
+
+Ce que doit faire le test :
+- Aller à la page suivante et vérifier "page 2 sur 4"
+- Aller à la dernière page, vérifier "page 4 sur 4" et qu'il ne reste que 3 jeux
+- Vérifier que les liens "suivant" et "dernière page" n'existent plus
+
+
+#### Exercice 4.10 : Tri
+
+
+- **Consigne** : Créer un test `testSortGamesByName()` dans `GameListTest`
+
+Ce que doit faire le test :
+- Trier les jeux par nom, ordre croissant
+- Vérifier que le premier jeu est "Anno 1800"
+- Vérifier que les 6 noms affichés sont bien dans l'ordre alphabétique
+- Réinitialiser les filtres et vérifier qu'on retrouve "Counter Strike 2" en premier
+
+
+#### Exercice 4.11 : Fiche d'un jeu
+
+
+- **Consigne** : Créer une classe `GameTest` dans le package `tests`, et un test `testGameDetails()`
+
+Ce que doit faire le test :
+- Ouvrir la fiche de "The witcher III" depuis la liste des jeux (pas directement par son URL)
+- Vérifier l'éditeur ("CD Projekt Red"), le genre ("RPG") et la date de sortie ("18/01/2017")
+- Vérifier qu'au moins une plateforme est listée
 
 
 ###  Partie 5 : Modération et profil
 
 
-#### Exercice 5.1 : Compléter `HomePage.java`
+#### Exercice 5.1 : Une pop-up JavaScript
 
 
-- **Consigne** : Ajouter les méthodes de modération dans `HomePage`
+- **Consigne** : Créer une classe `ModerationTest` dans le package `tests`, et un test `testCancelReviewDeletion()`
 
-| Méthode                           | Rôle                                                          | Retour         |
-|-----------------------------------|---------------------------------------------------------------|----------------|
-| `filterReviews(String option)`    | Choisit une option de la liste déroulante des commentaires    | `HomePage`     |
-| `getReviewCount()`                | Renvoie le nombre de commentaires affichés                    | `int`          |
-| `refuseFirstReview()`             | Clique sur "Refuser" sur le premier commentaire               | `HomePage`     |
-| `acceptFirstReview()`             | Clique sur "Accepter" sur le premier commentaire              | `HomePage`     |
-| `isModerationFilterPresent()`     | Indique si la liste déroulante de modération existe           | `boolean`      |
-| `isExportLinkPresent()`           | Indique si le lien d'export Excel existe                      | `boolean`      |
-| `goToGames()`                     | Clique sur "Les jeux" dans le fil d'Ariane                    | `GameListPage` |
+Ce que doit faire le test :
+- Se connecter avec `admin`
+- Afficher uniquement les commentaires "À modérer"
+- Retenir le nombre de commentaires affichés
+- Cliquer sur "Refuser" sur le premier commentaire
+- Vérifier le texte de la pop-up : "Supprimer définitivement ce commentaire ?"
+- Cliquer sur "Annuler", puis vérifier que le nombre de commentaires n'a pas changé
 
 
-#### Exercice 5.2 : Compléter `ProfilePage.java`
+#### Exercice 5.2 : Accepter un commentaire
 
 
-- **Consigne** : Compléter la classe `ProfilePage`, elle hérite de `AuthenticatedPage`
-- **Rôle** : Représente la page profil d'un utilisateur
+- **Consigne** : Créer un test `testAcceptReview()` dans `ModerationTest`
 
-| Méthode               | Rôle                                                 | Retour         |
-|-----------------------|------------------------------------------------------|----------------|
-| `getNickname()`       | Renvoie le pseudo affiché dans le titre              | `String`       |
-| `getAge()`            | Renvoie le texte de l'âge                            | `String`       |
-| `getReviewAuthors()`  | Renvoie l'auteur de chaque commentaire affiché       | `List<String>` |
+Ce que doit faire le test :
+- Se connecter avec `admin` et afficher les commentaires "À modérer"
+- Accepter le premier commentaire
+- Vérifier le message "Le commentaire a bien été modéré !"
 
 
-#### Exercice 5.3 : Réécrire `ModerationTest`
+#### Exercice 5.3 : Ce que voit chaque rôle
 
 
-- **Consigne** : Créer une nouvelle classe `ModerationTest` dans le package `tests`, et y réécrire les tests de modération du jour 1
+- **Consigne** : Créer un test `testGamerCannotModerate()` dans `ModerationTest`
 
-Pour vérifier que l'accès à `/jeu/nouveau` est refusé à un joueur, ajoutez à `NewGamePage` la méthode de lecture dont vous avez besoin.
+Ce que doit faire le test :
+- Se connecter avec `jacklynhyde`
+- Vérifier que la liste déroulante de modération et le lien d'export Excel n'existent pas sur la page d'accueil
+- Ouvrir le formulaire d'ajout de jeu et vérifier que l'accès est refusé
+
+
+#### Exercice 5.4 : Profil d'un joueur
+
+
+- **Consigne** : Créer un test `testGamerProfile()` dans `GameTest`
+
+Ce que doit faire le test :
+- Se connecter avec `jacklynhyde` et cliquer sur son pseudo en haut à droite
+- Vérifier que le pseudo affiché dans le titre est "jacklynhyde" et que l'âge est affiché
+- Vérifier que tous les commentaires affichés sont rédigés par "jacklynhyde"
 
 
 ###  Partie 6 : Faire le ménage
@@ -919,12 +999,7 @@ Pour vérifier que l'accès à `/jeu/nouveau` est refusé à un joueur, ajoutez 
 Dans les tests :
 - aucun `By`, `findElement`, `WebDriverWait`, `ExpectedConditions` ni `Thread.sleep`
 - aucune URL écrite en dur, sauf dans les pages
-
-Dans les pages :
-- aucune assertion
-- des sélecteurs `private`, définis une seule fois
-- une méthode `isX()` ou `getX()` ne clique jamais
-- chaque action renvoie la page sur laquelle l'utilisateur se trouve ensuite
+- aucune assertion sur un élément technique (sélecteur, attribut HTML) : le test ne manipule que des méthodes de pages
 
 
 #### Exercice 6.2 : Supprimer le code du jour 1
@@ -937,7 +1012,7 @@ Dans les pages :
 ###  Partie 7 : Nouveaux tests
 
 
-Les tests suivants s'écrivent directement en POM. Ajoutez aux pages les méthodes dont vous avez besoin, en respectant les règles de la partie 6.
+Les tests suivants s'écrivent directement en POM. Les pages fournies contiennent les méthodes nécessaires : relisez-les avant de vous lancer.
 
 
 #### Exercice 7.1 : Recherche paramétrée
@@ -998,7 +1073,7 @@ Ce que doit faire le test :
 #### Exercice 7.5 : Téléverser une image
 
 
-- **Consigne** : Créer une classe `UploadImagePage` et un test `testUploadGameImage()` dans `NewGameTest`
+- **Consigne** : Créer un test `testUploadGameImage()` dans `NewGameTest`
 
 Ce que doit faire le test :
 - Créer un jeu, puis cliquer sur l'icône de téléversement à côté de son nom
@@ -1006,12 +1081,7 @@ Ce que doit faire le test :
 - Vérifier le message "Image téléversée avec succès !"
 - Vérifier que l'image affichée sur la fiche du jeu est bien celle téléversée
 
-Ne cliquez pas sur le champ fichier : la fenêtre de sélection qui s'ouvre appartient au système d'exploitation, Selenium ne peut pas la piloter. Il suffit d'envoyer le chemin **absolu** du fichier au champ `input[type='file']` avec `sendKeys()`, puis de valider le formulaire :
-
-```java
-String path = Path.of("src/test/resources/images/cover.jpg").toAbsolutePath().toString();
-driver.findElement(By.name("file")).sendKeys(path);
-```
+`uploadImage()` de `UploadImagePage` attend un `Path` : passez-lui le chemin de l'image placée dans `src/test/resources`, par exemple `Path.of("src/test/resources/images/cover.jpg")`.
 
 
 #### Exercice 7.6 : Du commentaire à la modération

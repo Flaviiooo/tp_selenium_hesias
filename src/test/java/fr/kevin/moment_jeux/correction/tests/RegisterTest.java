@@ -31,17 +31,18 @@ public class RegisterTest extends BaseTest {
     public void testRegisterNewGamer() {
         LoginPage lp = new RegisterPage(driver)
                 .open()
-                .registerAs(
+                .fillForm(
                     NICKNAME,
-                    PASSWORD,
+                    "gamer123@gmail.com",
                     "10102000",
-                    "gamer123@gmail.com"
-                );
+                    PASSWORD
+                )
+                .submit();
 
-        assertTrue(lp.getSuccessCreatedAccountAlert().contains("Votre compte a été créé avec succès !"));
+        assertTrue(lp.getFlashMessage().contains("Votre compte a été créé avec succès !"));
 
         String loggedUser = lp.loginAs(NICKNAME, PASSWORD)
-                .getLoggedUser();
+                .getLoggedUserName();
 
         assertTrue(loggedUser.contains(NICKNAME));
     }

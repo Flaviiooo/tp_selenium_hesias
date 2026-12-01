@@ -1,6 +1,6 @@
 package fr.kevin.moment_jeux.correction.tests;
 
-import fr.kevin.moment_jeux.correction.pages.GamePage;
+import fr.kevin.moment_jeux.correction.pages.GameListPage;
 import fr.kevin.moment_jeux.correction.pages.LoginPage;
 import fr.kevin.moment_jeux.correction.pages.RegisterPage;
 import org.junit.jupiter.api.Test;
@@ -14,18 +14,16 @@ public class LoginTest extends BaseTest {
     public void testLoginPageIsDisplayed() {
         String title = new LoginPage(driver)
                 .open()
-                .getTitle();
+                .getPageTitle();
 
         assertEquals("Se connecter", title);
     }
 
     @Test // 1.3
     public void testGamesPageRedirectsToLogin() {
-        boolean isLoginUrl = new GamePage(driver)
-                .open()
-                .isExpectedUrl("login");
+        new GameListPage(driver).open();
 
-        assertTrue(isLoginUrl);
+        assertTrue(new LoginPage(driver).isDisplayed());
     }
 
     @Test // 1.4
@@ -63,7 +61,7 @@ public class LoginTest extends BaseTest {
         String loggedUser = new LoginPage(driver)
                 .open()
                 .loginAs("jacklynhyde", "123")
-                .getLoggedUser();
+                .getLoggedUserName();
 
         assertTrue(loggedUser.contains("jacklynhyde"));
     }
@@ -73,7 +71,7 @@ public class LoginTest extends BaseTest {
         String loggedUser = new LoginPage(driver)
                 .open()
                 .loginAs("admin", "123")
-                .getLoggedUser();
+                .getLoggedUserName();
 
         assertTrue(loggedUser.contains("admin"));
     }
@@ -83,11 +81,10 @@ public class LoginTest extends BaseTest {
         LoginPage lp = new LoginPage(driver)
                 .open();
 
-        boolean hasError = lp.loginAs("admin", "12345")
-                .isExpectedUrl("error");
+        lp.loginExpectingError("admin", "12345");
 
-        assertTrue(hasError);
-        assertTrue(lp.getInvalidFeedbackText().contains("Identifiants sont incorrects !"));
+        assertTrue(lp.isExpectedUrl("error"));
+        assertTrue(lp.getErrorMessage().contains("Identifiants sont incorrects !"));
     }
 
     @Test // 3.6
@@ -95,9 +92,9 @@ public class LoginTest extends BaseTest {
         LoginPage lp = new LoginPage(driver)
                 .open()
                 .loginAs("admin", "123")
-                .clickLogoutButton();
+                .logout();
 
-        assertTrue(lp.isExpectedUrl("login"));
+        assertTrue(lp.isDisplayed());
     }
 
 }

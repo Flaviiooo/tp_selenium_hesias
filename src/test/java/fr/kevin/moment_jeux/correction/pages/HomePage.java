@@ -3,22 +3,83 @@ package fr.kevin.moment_jeux.correction.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
-public class HomePage extends BasePage {
+import java.util.List;
 
-    private final By loggedUser = By.cssSelector("a.logged-user");
-    private final By logoutButton = By.xpath("//button[@title='Se déconnecter']");
+public class HomePage extends AuthenticatedPage {
 
-    protected HomePage(WebDriver driver) {
+    private final By reviewCards = By.cssSelector(".main-review-card");
+    private final By moderationFilter = By.cssSelector("select.sortable-select");
+    private final By acceptButtons = By.cssSelector("a[title='Accepter']");
+    private final By refuseButtons = By.cssSelector("a[title='Refuser']");
+    private final By exportLink = By.partialLinkText("Télécharger export Excel");
+    private final By sortByRatingAsc = By.cssSelector("a[data-my-sortable='sort=rating,asc']");
+    private final By sortByRatingDesc = By.cssSelector("a[data-my-sortable='sort=rating,desc']");
+    private final By reviewRatings = By.cssSelector(".main-review-card .review-card .d-flex > p");
+    private final By reviewModerations = By.cssSelector(".main-review-card figcaption");
+    private final By reviewExcerpts = By.cssSelector(".main-review-card p.review-description:not(.user-text)");
+
+    public HomePage(WebDriver driver) {
         super(driver);
     }
 
-    public String getLoggedUser() {
-        return getText(loggedUser);
+    public HomePage open() {
+        goTo(HOME_PATH);
+        return this;
     }
 
-    public LoginPage clickLogoutButton() {
-        click(logoutButton);
-        return new LoginPage(driver);
+    public HomePage filterReviews(String option) {
+        selectByTextAndWaitReload(moderationFilter, option);
+        return this;
+    }
+
+    public int getReviewCount() {
+        return driver.findElements(reviewCards).size();
+    }
+
+    public HomePage refuseFirstReview() {
+        click(refuseButtons);
+        return this;
+    }
+
+    public HomePage acceptFirstReview() {
+        clickAndWaitReload(acceptButtons);
+        return this;
+    }
+
+    public boolean isModerationFilterPresent() {
+        return isPresent(moderationFilter);
+    }
+
+    public boolean isExportLinkPresent() {
+        return isPresent(exportLink);
+    }
+
+    public HomePage sortByRatingAsc() {
+        clickAndWaitReload(sortByRatingAsc);
+        return this;
+    }
+
+    public HomePage sortByRatingDesc() {
+        clickAndWaitReload(sortByRatingDesc);
+        return this;
+    }
+
+    public List<Double> getReviewRatings() {
+        return getTexts(reviewRatings).stream()
+                .map(rating -> Double.parseDouble(rating.replace("/ 20", "").trim()))
+                .toList();
+    }
+
+    public List<String> getReviewModerations() {
+        return getTexts(reviewModerations);
+    }
+
+    public String getFirstReviewModeration() {
+        return getText(reviewModerations);
+    }
+
+    public String getFirstReviewExcerpt() {
+        return getText(reviewExcerpts);
     }
 
 }
