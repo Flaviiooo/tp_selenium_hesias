@@ -38,3 +38,6 @@ allure-results/
 
 ### Docker (données MariaDB locales) ###
 .docker/
+
+### AspectJ (dumps de debug de l'agent) ###
+ajcore.*.txt
