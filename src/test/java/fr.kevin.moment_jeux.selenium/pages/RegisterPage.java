@@ -34,12 +34,12 @@ public class RegisterPage extends BasePage {
     }
 
     public LoginPage submit() {
-        click(submit);
+        clickAndWaitReload(submit);
         return new LoginPage(driver);
     }
 
     public RegisterPage submitExpectingErrors() {
-        click(submit);
+        clickAndWaitReload(submit);
         return this;
     }
 

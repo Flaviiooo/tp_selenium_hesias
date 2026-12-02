@@ -1,10 +1,16 @@
 package fr.kevin.moment_jeux.selenium.pages;
 
 import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.List;
 
 public class SearchBar extends BasePage {
+
+    private static final Duration absenceTimeout = Duration.ofSeconds(1);
+
     private final By inputSearch = By.cssSelector("[data-search-bar-games]");
     private final By resultList = By.cssSelector("ul.search-results");
     private final By resultName = By.cssSelector("span.search-result-name");
@@ -16,48 +22,55 @@ public class SearchBar extends BasePage {
     }
 
     public SearchBar search(String text) {
-        type(inputSearch, text);
+        List<WebElement> previousList = driver.findElements(resultList);
+        waitVisible(inputSearch).sendKeys(Keys.chord(Keys.CONTROL, "a"), text);
+        if (!previousList.isEmpty()) {
+            waitStalenessOf(previousList.getFirst());
+        }
         return this;
     }
 
     public List<String> getResultNames() {
-        waitVisible(resultName);
-        return driver.findElements(resultName).stream()
-                .map(WebElement::getText)
-                .toList();
+        waitVisible(resultList);
+        return getTexts(resultName);
     }
 
     public List<String> getResultGenres() {
-        waitVisible(resultGenre);
-        return driver.findElements(resultGenre).stream()
-                .map(WebElement::getText)
-                .toList();
+        waitVisible(resultList);
+        return getTexts(resultGenre);
     }
 
     public boolean isNoResultDisplayed() {
         try {
-            waitVisible(noResult);
-            return true;
+            return waitVisible(noResult).isDisplayed();
         } catch (TimeoutException e) {
             return false;
         }
     }
 
     public boolean isResultListDisplayed() {
-        return isPresent(resultList);
+        try {
+            new WebDriverWait(driver, absenceTimeout).until(ExpectedConditions.visibilityOfElementLocated(resultList));
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
-    public SearchBar close(){
+    public SearchBar close() {
         waitVisible(inputSearch).sendKeys(Keys.ESCAPE);
+        waitInvisibility(resultList);
         return this;
     }
 
-    public String getInputValue(){
+    public String getInputValue() {
         return waitVisible(inputSearch).getDomProperty("value");
     }
 
     public GamePage openResult(String name) {
-        click(By.xpath("//a[@class='search-result-link'][.//span[normalize-space()='" + name + "']]"));
+        waitVisible(resultList);
+        click(By.xpath("//a[contains(@class, 'search-result-link')][span[@class='search-result-name' and text()='" + name + "']]"));
+        waitTitleIs(name);
         return new GamePage(driver);
     }
 

@@ -24,19 +24,21 @@ public class LoginPage extends BasePage {
     }
 
     public HomePage loginAs(String login, String pwd) {
-        fillAndSubmit(login, pwd);
+        fillForm(login, pwd);
+        clickAndWaitReload(buttonSubmit);
         return new HomePage(driver);
     }
 
     public HomePage loginWithEnter(String login, String pwd) {
-        type(username, login);
-        type(password, pwd);
-        keyEnter(password);
+        fillForm(login, pwd);
+        keyEnterAndWaitReload(password);
         return new HomePage(driver);
     }
 
     public LoginPage loginExpectingError(String login, String pwd) {
-        fillAndSubmit(login, pwd);
+        fillForm(login, pwd);
+        click(buttonSubmit);
+        isExpectedUrl("error");
         return this;
     }
 
@@ -61,7 +63,7 @@ public class LoginPage extends BasePage {
     }
 
     public RegisterPage goToRegister() {
-        click(registerLink);
+        clickAndWaitReload(registerLink);
         return new RegisterPage(driver);
     }
 
@@ -78,10 +80,9 @@ public class LoginPage extends BasePage {
         return getText(accountCreatedSuccess);
     }
 
-    private void fillAndSubmit(String login, String pwd) {
+    private void fillForm(String login, String pwd) {
         type(username, login);
         type(password, pwd);
-        click(buttonSubmit);
     }
 
 }

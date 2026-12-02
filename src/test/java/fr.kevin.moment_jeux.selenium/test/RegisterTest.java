@@ -1,31 +1,49 @@
 package fr.kevin.moment_jeux.selenium.test;
 
-import fr.kevin.moment_jeux.selenium.pages.HomePage;
+import fr.kevin.moment_jeux.repository.UserRepository;
 import fr.kevin.moment_jeux.selenium.pages.LoginPage;
 import fr.kevin.moment_jeux.selenium.pages.RegisterPage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class RegisterTest extends BaseTest {
+
+    private static final String NICKNAME = "gamer123";
+    private static final String PASSWORD = "gamer123";
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @AfterEach
+    @Override
+    public void tearDown() {
+        try {
+            userRepository.findByNickname(NICKNAME).ifPresent(userRepository::delete);
+        } finally {
+            super.tearDown();
+        }
+    }
 
     @Test // 3.7
     public void testRegisterNewGamer() {
         LoginPage lp = new RegisterPage(driver)
                 .open()
                 .fillForm(
-                    "gamer123",
+                    NICKNAME,
                     "gamer123@gmail.com",
-                    "2000-10-10",
-                    "gamer123"
+                    "10102000",
+                    PASSWORD
                 )
                 .submit();
 
         assertTrue(lp.getSuccessCreatedAccountAlert().contains("Votre compte a été créé avec succès !"));
 
-        String loggedUser = lp.loginAs("gamer123@gmail.com","gamer123")
+        String loggedUser = lp.loginAs(NICKNAME, PASSWORD)
                 .getLoggedUserName();
 
-        assertTrue(loggedUser.contains("gamer123"));
+        assertTrue(loggedUser.contains(NICKNAME));
     }
 }
