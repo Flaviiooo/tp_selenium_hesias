@@ -9,5 +9,4 @@ public class MomentJeuxApplication {
 	static void main(String[] args) {
 		SpringApplication.run(MomentJeuxApplication.class, args);
 	}
-
 }
