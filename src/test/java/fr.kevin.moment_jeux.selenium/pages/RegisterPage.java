@@ -34,7 +34,7 @@ public class RegisterPage extends BasePage {
     }
 
     public LoginPage submit() {
-        clickAndWaitReload(submit);
+        keyEnterAndWaitReload(password);
         return new LoginPage(driver);
     }
 
