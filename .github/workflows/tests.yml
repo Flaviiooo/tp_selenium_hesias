@@ -32,15 +32,16 @@ jobs:
         env:
           HEADLESS: true
 
+      - name: Préparer le dossier gh-pages
+        if: always()
+        run: mkdir -p gh-pages
+        
       - name: Récupérer l'historique Allure
         if: always()
         uses: actions/checkout@v4
         continue-on-error: true
         with: { ref: gh-pages, path: gh-pages }
 
-      - name: Préparer le dossier gh-pages
-        if: always()
-        run: mkdir -p gh-pages
 
       - name: Générer le rapport
         if: always()
