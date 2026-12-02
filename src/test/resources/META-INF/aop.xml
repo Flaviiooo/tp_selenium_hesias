@@ -1,0 +1,7 @@
+<aspectj>
+    <!-- Limite le tissage AspectJ (Allure) à notre code : évite de tisser Spring/Hibernate,
+         ce qui provoque les erreurs "abort trouble in ... OraclePoolDataSourceProperties". -->
+    <weaver options="-warn:none -Xlint:ignore">
+        <include within="fr.kevin..*"/>
+    </weaver>
+</aspectj>
