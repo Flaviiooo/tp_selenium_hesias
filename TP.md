@@ -19,6 +19,12 @@
   - [Partie 5 : Modération et profil](#partie-5--modération-et-profil)
   - [Partie 6 : Faire le ménage](#partie-6--faire-le-ménage)
   - [Partie 7 : Nouveaux tests](#partie-7--nouveaux-tests)
+- [Jour 3 : rapports avec Allure et CI/CD](#jour-3--rapports-avec-allure-et-cicd)
+  - [Partie 1 : Installer Allure](#partie-1--installer-allure)
+  - [Partie 2 : Annoter les tests](#partie-2--annoter-les-tests)
+  - [Partie 3 : Les étapes](#partie-3--les-étapes)
+  - [Partie 4 : Capture en cas d'échec](#partie-4--capture-en-cas-déchec)
+  - [Partie 5 : La CI](#partie-5--la-ci)
 
 
 ## Jour 1 : premiers tests Selenium
@@ -1036,8 +1042,12 @@ Un seul test, une seule méthode : renseignez-vous sur `@ParameterizedTest` de J
 
 Les tests qui suivent créent des jeux. Chaque jeu créé ajoute une carte à la liste des jeux et finit par faire échouer `GameListTest` (nombre de pages, nombre de jeux sur la dernière page). Et des tests ne doivent jamais tourner sur la base de développement.
 
-- **Consigne** : Créer un fichier `src/main/resources/application-test.properties` qui fait pointer l'application sur une base `db_momentjeux_test`, puis lancer l'application avec le profil `test`
-- **Consigne** : Ajouter au `Makefile` une cible `db-test` qui supprime la base de test, la recrée et y importe `db_moment-jeux.sql`
+Le projet est déjà prêt pour cela :
+- `src/test/resources/application-test.properties` fait pointer l'application sur une base `db_momentjeux_test`, sur le port `8082`
+- `BaseTest` démarre l'application avec ce profil (`@SpringBootTest` et `@ActiveProfiles("test")`) : elle démarre une seule fois, au lancement de la suite
+- `make db-test` supprime la base de test, la recrée et y importe `db_moment-jeux.sql`
+
+- **Consigne** : Lire ces trois éléments et vérifier, au lancement de la suite, que le log de Spring affiche le profil `test`
 - **Consigne** : Créer une classe `TestData` dans un nouveau package `data`, avec une méthode `deleteGame(String slug)` qui supprime un jeu et son image téléversée s'il en a une
 
 Règles à respecter à partir de maintenant :
@@ -1155,3 +1165,220 @@ Ce que doit faire le test :
 - Se connecter et cliquer sur le premier lien de "Les avis les mieux notés"
 - Sur le nouvel onglet, vérifier que l'URL se termine par `#game-reviews`
 - Vérifier que le nom du jeu affiché correspond au lien cliqué
+
+
+## Jour 3 : rapports avec Allure et CI/CD
+
+
+### Contexte
+
+
+Vous intégrez Allure au projet pour obtenir un rapport HTML lisible, puis vos tests passent en CI : ils tournent tout seuls à chaque push sur GitHub, et le rapport est publié en ligne.
+
+
+Après chaque partie, lancez `mvn clean test` puis `mvn allure:serve` pour voir l'évolution du rapport.
+
+
+###  Partie 1 : Installer Allure
+
+
+#### Exercice 1.1 : Les dépendances
+
+
+- **Consigne** : Ajouter dans le `pom.xml` les deux dépendances : `allure-junit5` et `aspectjweaver`
+
+La version d'AspectJ ne doit pas être écrite : elle est fournie par Spring Boot.
+
+
+#### Exercice 1.2 : Configurer Surefire
+
+
+- **Consigne** : Ajouter le plugin `maven-surefire-plugin` pour :
+  - charger l'agent AspectJ au lancement des tests
+  - écrire les résultats dans `target/allure-results`
+
+Attention, le chemin du `-javaagent` doit tenir sur une seule ligne dans le `pom.xml`
+
+
+#### Exercice 1.3 : Le plugin Allure
+
+
+- **Consigne** : Ajouter le plugin `allure-maven`, c'est lui qui fournit les commandes `mvn allure:report` et `mvn allure:serve`
+
+
+#### Exercice 1.4 : Premier rapport
+
+
+- **Consigne** : Lancer `mvn clean test` et vérifier que le dossier `target/allure-results` contient bien des fichiers
+- **Consigne** : Ouvrir le rapport avec `mvn allure:serve`, puis depuis le panneau Maven d'IntelliJ
+- **Consigne** : Compléter le `.gitignore`, les résultats d'Allure ne doivent pas être versionnés
+
+Faites un tour dans le rapport : la page d'accueil, les onglets Suites et Graphs, et le détail d'un test.
+
+
+###  Partie 2 : Annoter les tests
+
+
+#### Exercice 2.1 : Les fonctionnalités
+
+
+- **Consigne** : Annoter chaque classe de test avec `@Feature`
+
+| Classe                          | `@Feature`           |
+|---------------------------------|----------------------|
+| `LoginTest`                     | "Connexion"          |
+| `RegisterTest`                  | "Inscription"        |
+| `HomeTest`                      | "Page d'accueil"     |
+| `SearchTest`                    | "Recherche"          |
+| `FooterTest`                    | "Footer"             |
+| `GameListTest`, `GameTest`      | "Catalogue des jeux" |
+| `NewGameTest`                   | "Ajout d'un jeu"     |
+| `ReviewTest`                    | "Commentaires"       |
+| `ModerationTest`                | "Modération"         |
+
+
+#### Exercice 2.2 : Stories, descriptions et criticité
+
+
+- **Consigne** : Annoter chaque test de `LoginTest` et `ReviewTest` avec `@Story`, `@Description` et `@Severity`
+
+La story s'écrit du point de vue de l'utilisateur : "Un joueur ajoute un commentaire sur un jeu", pas "Test du formulaire de commentaire". Plusieurs tests peuvent avoir la même story. La description, c'est une phrase pour dire ce que vérifie le test.
+
+Pour la criticité, on reprend la grille du cours :
+
+| Niveau     | Quand ?                        | Dans `LoginTest` et `ReviewTest`                              |
+|------------|--------------------------------|---------------------------------------------------------------|
+| `BLOCKER`  | Plus rien n'est utilisable     | Se connecter avec un compte valide                            |
+| `CRITICAL` | Une fonctionnalité principale  | Ajouter un commentaire                                        |
+| `NORMAL`   | Un cas d'erreur ou secondaire  | Mauvais identifiants, note invalide, déconnexion              |
+| `MINOR`    | Un défaut d'affichage          | Le message qui disparaît, lire un commentaire en entier       |
+| `TRIVIAL`  | Un détail de présentation      | Placeholder, type d'un champ, titre de la page                |
+
+Astuce : mettez le niveau le plus courant sur la classe, et ne le précisez sur un test que s'il est différent.
+
+
+#### Exercice 2.3 : Vérifier le rapport
+
+
+- **Consigne** : Régénérer le rapport et aller dans l'onglet Behaviors
+
+Chaque test doit être rangé sous sa fonctionnalité, et sous sa story pour `LoginTest` et `ReviewTest`. Jetez aussi un oeil à la répartition par criticité dans l'onglet Graphs.
+
+
+###  Partie 3 : Les étapes
+
+
+Les classes Page vous ont été données au jour 2, c'est a vous d'y ajouter les étapes.
+
+
+#### Exercice 3.1 : Les étapes de la connexion
+
+
+- **Consigne** : Dans `LoginPage`, annoter avec `@Step` les méthodes `open()`, `loginAs()`, `loginWithEnter()` et `loginExpectingError()`
+
+Les libellés sont en français, et vous pouvez y mettre les paramètres de la méthode entre accolades, par exemple `@Step("Se connecter avec \"{login}\"")`.
+
+Dans le détail d'un test de connexion, chaque action doit maintenant apparaitre comme une étape. Si rien ne s'affiche, revoyez la config d'AspectJ de la partie 1.
+
+
+#### Exercice 3.2 : Les données sensibles
+
+
+- **Consigne** : Dans le rapport, ouvrir l'étape "Se connecter" et regarder ses paramètres
+
+Le mot de passe est en clair... Un rapport peut circuler, même sur une base de test on ne laisse pas trainer un mot de passe.
+
+- **Consigne** : Masquer le mot de passe dans les trois méthodes de connexion, et vérifier dans le rapport qu'il n'est plus visible
+
+
+#### Exercice 3.3 : Les étapes d'un commentaire
+
+
+- **Consigne** : Dans `GamePage`, annoter avec `@Step` les méthodes `open()`, `openReviewForm()` et `addReview()`
+- **Consigne** : Ouvrir le détail de `testAddReview()` dans le rapport : on doit pouvoir comprendre le scénario juste en lisant les étapes, sans regarder le code
+
+Sinon, retravaillez vos libellés.
+
+
+###  Partie 4 : Capture en cas d'échec
+
+
+#### Exercice 4.1 : La capture d'écran
+
+
+- **Consigne** : Dans `BaseTest`, ajouter une capture d'écran au rapport quand un test échoue
+
+La capture doit être prise avant que le navigateur soit fermé, donc pas dans le `@AfterEach`.
+
+
+#### Exercice 4.2 : Provoquer un échec
+
+
+- **Consigne** : Faire échouer temporairement deux tests, de deux façons différentes :
+  - une assertion fausse (un mauvais texte attendu par exemple)
+  - un sélecteur qui ne trouve rien (modifiez un `By` dans une page)
+
+Dans le rapport, vérifiez que les deux tests ont bien leur capture d'écran, et qu'un test qui passe n'en a pas. Pensez à remettre les tests en état après !
+
+
+###  Partie 5 : La CI
+
+
+Vos tests doivent maintenant tourner tout seuls a chaque push sur GitHub, et le rapport Allure doit être publié en ligne. Tout est dans le cours, sauf le démarrage de la base de test : il vous est donné à l'exercice 5.3.
+
+
+#### Exercice 5.1 : Le mode headless
+
+
+- **Consigne** : Modifier `BaseTest` pour que Chrome démarre en mode headless quand la variable d'environnement `HEADLESS` vaut `true`
+
+Lancez toute la suite en headless depuis votre machine, elle doit passer entièrement. Un problème se corrige beaucoup plus vite en local qu'en CI !
+
+
+#### Exercice 5.2 : Le dépôt GitHub
+
+
+- **Consigne** : Pousser le projet sur un dépôt GitHub personnel **public**
+
+GitHub Pages n'est gratuit que sur un dépôt public. Vérifiez au passage que le dossier `target` n'est pas versionné.
+
+
+#### Exercice 5.3 : Le workflow
+
+
+- **Consigne** : Créer le workflow `.github/workflows/tests-selenium.yml`, qui se lance à chaque push sur `main` et à la main depuis l'onglet Actions
+- **Consigne** : Le workflow récupère le code, installe Java 25 et Chrome, démarre la base de test, puis lance les tests en headless
+
+Pas besoin de démarrer l'appli, ce sont vos tests qui la démarrent (`@SpringBootTest` dans `BaseTest`). Il faut juste la base de test, ajoutez cette étape avant le lancement des tests :
+
+```yaml
+      - name: Démarrer la base de test
+        run: |
+          make up
+          make db-test
+```
+
+Poussez, et suivez l'exécution dans l'onglet Actions jusqu'à ce qu'elle passe au vert.
+
+
+#### Exercice 5.4 : Publier le rapport
+
+
+- **Consigne** : Autoriser le workflow à écrire dans le dépôt, avant de publier quoi que ce soit
+- **Consigne** : Compléter le workflow pour générer le rapport Allure et le publier sur la branche `gh-pages`, même quand des tests échouent
+- **Consigne** : Une fois la première exécution terminée, configurer GitHub Pages sur la branche `gh-pages`
+
+Ne créez pas la branche `gh-pages` vous même, c'est le workflow qui la crée au premier déploiement. Le rapport doit être accessible à l'adresse `https://<compte>.github.io/<dépôt>/`.
+
+
+#### Exercice 5.5 : Un échec en ligne
+
+
+- **Consigne** : Faire échouer volontairement un test, puis pousser
+
+Vérifiez que :
+- le workflow est rouge
+- le rapport est quand même publié, avec la capture d'écran du test en échec
+- le graphique Trend affiche plusieurs exécutions
+
+Pensez à remettre le test en état après !
