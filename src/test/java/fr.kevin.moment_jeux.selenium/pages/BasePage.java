@@ -10,16 +10,28 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.net.DatagramSocket;
+import java.net.InetAddress;
 import java.time.Duration;
 import java.util.List;
 
 public abstract class BasePage {
 
-    protected static final String BASE_URL = "http://localhost:" + TestConfig.get("server.port");
+    private static final String HOST = System.getenv("GRID_URL") != null ? localIp() : "localhost";
+    protected static final String BASE_URL = "http://" + HOST + ":" + TestConfig.get("server.port");
     protected static final String LOGIN_URL = BASE_URL + "/login";
     protected static final String GAME_URL = BASE_URL + "/jeu";
     protected static final String REGISTER_URL = BASE_URL + "/inscription";
     protected static final String NEW_GAME_URL = GAME_URL + "/nouveau";
+
+    private static String localIp() {
+        try (DatagramSocket socket = new DatagramSocket()) {
+            socket.connect(InetAddress.getByName("8.8.8.8"), 80);
+            return socket.getLocalAddress().getHostAddress();
+        } catch (Exception e) {
+            return "host.docker.internal";
+        }
+    }
 
     private final By html = By.tagName("html");
 
