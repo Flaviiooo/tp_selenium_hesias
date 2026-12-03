@@ -1,5 +1,6 @@
 package fr.kevin.moment_jeux.selenium.test;
 
+import org.eclipse.tags.shaded.org.apache.xpath.operations.Bool;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.openqa.selenium.WebDriver;
@@ -19,15 +20,18 @@ public abstract class BaseTest {
     @BeforeEach
     public void setUp() {
         ChromeOptions options = new ChromeOptions();
-        // Disable the check password security from the web browser
         options.setExperimentalOption("prefs", Map.of(
             "profile.password_manager_leak_detection", false
         ));
-        if ("true".equalsIgnoreCase(System.getenv("HEADLESS"))) {
-            options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080");
+        boolean test = "true".equalsIgnoreCase(System.getenv("HEADLESS"));
+        options.addArguments("--window-size=1920,1080");
+        if (test) {
+            options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage");
         }
         driver = new ChromeDriver(options);
-        driver.manage().window().maximize();
+        if(!test){
+            driver.manage().window().maximize();
+        }
     }
 
     @AfterEach
