@@ -1,0 +1,8 @@
+"BROKEN","EPIC","FAILED","FEATURE","PASSED","SKIPPED","STORY","UNKNOWN"
+"0","","0","Connexion","2","0","Un joueur se connecte avec un compte valide","0"
+"0","","0","Connexion","1","0","Un visiteur non connecté est redirigé vers la connexion","0"
+"0","","0","Connexion","2","0","Un visiteur accède à la page de connexion","0"
+"0","","0","Inscription","1","0","","0"
+"0","","0","Connexion","1","0","Un visiteur navigue entre la connexion et l'inscription","0"
+"0","","0","Connexion","1","0","Un visiteur saisit de mauvais identifiants","0"
+"0","","0","Connexion","1","0","Un joueur se déconnecte","0"
